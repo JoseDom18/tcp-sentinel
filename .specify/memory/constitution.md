@@ -1,9 +1,8 @@
 <!-- 
 Sync Impact Report
-- Version change: 1.10.0 → 1.11.0
+- Version change: 1.12.0 → 1.13.0
 - List of modified principles: 
-  - II, V, VII (Especificado límite estricto de un endpoint por controlador y uso de AccessLevel.PACKAGE)
-  - XI. Manejo de Excepciones y Respuestas de Error (Sección agregada)
+  - IX. Stack Tecnológico y Configuración (Agregada restricción de formato SQL para Liquibase)
 - Added sections: XI. Manejo de Excepciones y Respuestas de Error
 - Removed sections: None
 - Templates requiring updates:
@@ -36,8 +35,13 @@ Tanto para el proyecto backend como para el frontend, el código se organizará 
 Jerarquía por Feature (Backend y Frontend):
 - `[nombre-del-feature]/`
   - `domain/`: Entidades ricas y lógica pura (o tipos/modelos e invariantes de negocio en el frontend).
-  - `application/`: Puertos (interfaces in/out) y servicios (orquestadores / casos de uso).
-  - `adapter/`: Implementaciones técnicas de entrada (ej. web controllers, componentes de UI en React) y salida (ej. persistencia, clientes HTTP/API).
+  - `application/`:
+    - `port/in/`: Interfaces de entrada (casos de uso) y Commands/Queries.
+    - `port/out/`: Interfaces de salida (contratos que los adaptadores deben implementar).
+    - `service/`: Implementación de los casos de uso (orquestadores).
+  - `adapter/`:
+    - `in/`: Implementaciones técnicas de entrada (ej. web controllers, componentes de UI en React).
+    - `out/`: Implementaciones técnicas de salida (ej. persistencia, clientes HTTP/API).
 
 ### IV. Modelos de Entrada (Commands) y Validación Sintáctica
 El Command es un objeto inmutable que garantiza que los datos que entran al núcleo son válidos.
@@ -91,7 +95,7 @@ Evitar el "Mapeo Tumoroso".
   - Arquitectura: Debe aplicar estrictamente la Arquitectura Hexagonal estructurada por features, replicando la filosofía del backend.
 - **Base de Datos**:
   - Motor: Uso obligatorio de PostgreSQL.
-  - Migraciones y versionado: Uso obligatorio de Liquibase.
+  - Migraciones y versionado: Uso obligatorio de Liquibase. Los archivos de migración (changesets) deben usar formato SQL puro (`.sql`) obligatoriamente; queda prohibido el uso de formatos YAML, XML o JSON para definir esquemas o insertar datos.
 - **Infraestructura y Contenedores**:
   - Docker: Uso obligatorio de Docker para contenerizar ("dockerizar") todas las herramientas y servicios usados en el proyecto (Backend, Frontend, Base de Datos, etc.).
 
@@ -128,4 +132,4 @@ Las directivas de esta constitución son la base de todos los desarrollos. Los a
 Todas las Pull Requests deben validar el estricto cumplimiento de los Mandamientos.
 Las modificaciones a esta constitución implicarán un análisis de impacto en todas las plantillas (Plan, Spec, Tasks).
 
-**Version**: 1.11.0 | **Ratified**: 2026-08-03 | **Last Amended**: 2026-08-03
+**Version**: 1.13.0 | **Ratified**: 2026-08-03 | **Last Amended**: 2026-08-03
