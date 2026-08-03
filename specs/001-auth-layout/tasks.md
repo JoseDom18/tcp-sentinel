@@ -22,10 +22,10 @@
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Initialize Java 25 backend project with Spring Boot 4.1.0 in `backend/`
-- [ ] T002 Initialize React Vite frontend project with TypeScript in `frontend/`
-- [ ] T003 [P] Configure Maven `pom.xml` with dependencies (JPA, PostgreSQL, Liquibase, JWT, Validation) in `backend/pom.xml`
-- [ ] T004 [P] Configure frontend `package.json` with dependencies (react-icons, axios, react-router-dom) in `frontend/package.json`
+ - [X] T001 Initialize Java 25 backend project with Spring Boot 4.1.0 in `backend/`
+ - [X] T002 Initialize React Vite frontend project with TypeScript in `frontend/`
+ - [X] T003 [P] Configure Maven `pom.xml` with dependencies (JPA, PostgreSQL, Liquibase, JWT, Validation) in `backend/pom.xml`
+ - [X] T004 [P] Configure frontend `package.json` with dependencies (react-icons, axios, react-router-dom) in `frontend/package.json`
 
 ---
 
@@ -35,11 +35,11 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T005 Setup PostgreSQL database and Liquibase migrations framework in `backend/src/main/resources/db/changelog/`
-- [ ] T006 Implement GlobalExceptionHandler for standardized error responses in `backend/src/main/java/com/hefesto/tcpsentinel/common/adapter/in/web/GlobalExceptionHandler.java`
-- [ ] T007 Configure SLF4J logging infrastructure and common config in `backend/src/main/java/com/hefesto/tcpsentinel/common/`
-- [ ] T008 [P] Configure React Router and global HTTP client setup in `frontend/src/App.tsx` and `frontend/src/shared/api.ts`
-- [ ] T009 Create Liquibase migration script to create `users` table and seed the initial administrator (`iscjosedomingo@gmail.com`) in `backend/src/main/resources/db/changelog/db.changelog-master.yaml`
+ - [X] T005 Setup PostgreSQL database and Liquibase migrations framework in `backend/src/main/resources/db/changelog/`
+ - [X] T006 Implement GlobalExceptionHandler for standardized error responses in `backend/src/main/java/com/hefesto/tcpsentinel/common/adapter/in/web/GlobalExceptionHandler.java`
+ - [X] T007 Configure SLF4J logging infrastructure and common config in `backend/src/main/java/com/hefesto/tcpsentinel/common/`
+ - [X] T008 [P] Configure React Router and global HTTP client setup in `frontend/src/App.tsx` and `frontend/src/shared/api.ts`
+ - [X] T009 Create Liquibase migration script to create `users` table and seed the initial administrator (`iscjosedomingo@gmail.com`) in `backend/src/main/resources/db/changelog/db.changelog-master.yaml`
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -53,19 +53,19 @@
 
 ### Implementation for User Story 1
 
-- [ ] T010 [P] [US1] Create `User` entity model (Domain) in `backend/src/main/java/com/hefesto/tcpsentinel/auth/domain/User.java`
-- [ ] T011 [P] [US1] Create `Role` enum in `backend/src/main/java/com/hefesto/tcpsentinel/auth/domain/Role.java`
-- [ ] T012 [P] [US1] Create frontend `User` interface in `frontend/src/auth/domain/User.ts`
-- [ ] T013 [US1] Implement `LoginCommand` and `LoginUseCase` interface in `backend/src/main/java/com/hefesto/tcpsentinel/auth/application/`
-- [ ] T014 [US1] Implement `LoadUserPort` and `GenerateTokenPort` interfaces in `backend/src/main/java/com/hefesto/tcpsentinel/auth/application/`
-- [ ] T015 [US1] Implement JPA Entity and Repository adapter in `backend/src/main/java/com/hefesto/tcpsentinel/auth/adapter/out/persistence/`
-- [ ] T016 [US1] Implement JWT Service adapter to issue HttpOnly cookies in `backend/src/main/java/com/hefesto/tcpsentinel/auth/adapter/out/jwt/`
-- [ ] T017 [US1] Implement `LoginController` exposing POST `/api/auth/login` in `backend/src/main/java/com/hefesto/tcpsentinel/auth/adapter/in/web/LoginController.java`
-- [ ] T018 [US1] Create Security Configuration (bypassing specific endpoints if needed) in `backend/src/main/java/com/hefesto/tcpsentinel/auth/adapter/config/SecurityConfig.java`
-- [ ] T019 [P] [US1] Implement frontend `AuthApiClient` in `frontend/src/auth/adapter/out/http/AuthApiClient.ts`
-- [ ] T019b [P] [US1] Implement HTTP Interceptor in `AuthApiClient` to handle 401 Unauthorized errors and force redirect to login
-- [ ] T020 [P] [US1] Implement `AuthContext` (React Context) in `frontend/src/auth/application/AuthContext.tsx`
-- [ ] T021 [US1] Create `LoginPage` component and Vanilla CSS styles in `frontend/src/auth/adapter/in/ui/LoginPage.tsx`
+ - [X] T010 [P] [US1] Create `User` entity model (Domain) in `backend/src/main/java/com/hefesto/tcpsentinel/auth/domain/User.java`
+ - [X] T011 [P] [US1] Create `Role` enum in `backend/src/main/java/com/hefesto/tcpsentinel/auth/domain/Role.java`
+ - [X] T012 [P] [US1] Create frontend `User` interface in `frontend/src/auth/domain/User.ts`
+ - [X] T013 [US1] Implement `LoginCommand` and `LoginUseCase` interface in `backend/src/main/java/com/hefesto/tcpsentinel/auth/application/`
+ - [X] T014 [US1] Implement `LoadUserPort` and `GenerateTokenPort` interfaces in `backend/src/main/java/com/hefesto/tcpsentinel/auth/application/`
+ - [X] T015 [US1] Implement JPA Entity and Repository adapter in `backend/src/main/java/com/hefesto/tcpsentinel/auth/adapter/out/persistence/`
+ - [X] T016 [US1] Implement JWT Service adapter to issue HttpOnly cookies in `backend/src/main/java/com/hefesto/tcpsentinel/auth/adapter/out/jwt/`
+ - [X] T017 [US1] Implement `LoginController` exposing POST `/api/auth/login` in `backend/src/main/java/com/hefesto/tcpsentinel/auth/adapter/in/web/LoginController.java`
+ - [X] T018 [US1] Create Security Configuration (bypassing specific endpoints if needed) in `backend/src/main/java/com/hefesto/tcpsentinel/auth/adapter/config/SecurityConfig.java`
+ - [X] T019 [P] [US1] Implement frontend `AuthApiClient` in `frontend/src/auth/adapter/out/http/AuthApiClient.ts`
+ - [X] T019b [P] [US1] Implement HTTP Interceptor in `AuthApiClient` to handle 401 Unauthorized errors and force redirect to login
+ - [X] T020 [P] [US1] Implement `AuthContext` (React Context) in `frontend/src/auth/application/AuthContext.tsx`
+ - [X] T021 [US1] Create `LoginPage` component and Vanilla CSS styles in `frontend/src/auth/adapter/in/ui/LoginPage.tsx`
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently (Login works).
 
@@ -79,12 +79,12 @@
 
 ### Implementation for User Story 2
 
-- [ ] T022 [P] [US2] Create `MenuItem` entity model in `frontend/src/layout/domain/MenuItem.ts`
-- [ ] T023 [P] [US2] Define the static list of menu items and filtering logic based on Role in `frontend/src/layout/application/MenuService.ts`
-- [ ] T024 [US2] Implement `Sidebar` React component using `react-icons` and Vanilla CSS in `frontend/src/layout/adapter/in/ui/Sidebar.tsx`
-- [ ] T024b [US2] Add User Avatar, user data, and Logout (power-off icon) button at the bottom of the `Sidebar`, triggering session termination
-- [ ] T025 [US2] Implement `MainLayout` wrapping `Sidebar` and dynamic content area in `frontend/src/layout/adapter/in/ui/MainLayout.tsx`
-- [ ] T026 [US2] Integrate layout routing so `/` points to `MainLayout` when authenticated, in `frontend/src/App.tsx`
+ - [X] T022 [P] [US2] Create `MenuItem` entity model in `frontend/src/layout/domain/MenuItem.ts`
+ - [X] T023 [P] [US2] Define the static list of menu items and filtering logic based on Role in `frontend/src/layout/application/MenuService.ts`
+ - [X] T024 [US2] Implement `Sidebar` React component using `react-icons` and Vanilla CSS in `frontend/src/layout/adapter/in/ui/Sidebar.tsx`
+ - [X] T024b [US2] Add User Avatar, user data, and Logout (power-off icon) button at the bottom of the `Sidebar`, triggering session termination
+ - [X] T025 [US2] Implement `MainLayout` wrapping `Sidebar` and dynamic content area in `frontend/src/layout/adapter/in/ui/MainLayout.tsx`
+ - [X] T026 [US2] Integrate layout routing so `/` points to `MainLayout` when authenticated, in `frontend/src/App.tsx`
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently.
 
@@ -94,9 +94,9 @@
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T027 Code cleanup and refactoring
-- [ ] T028 Verify functionality against `quickstart.md`
-- [ ] T029 Configure Docker files for backend and frontend (`docker-compose.yml` and `Dockerfile`s)
+ - [X] T027 Code cleanup and refactoring
+ - [X] T028 Verify functionality against `quickstart.md`
+ - [X] T029 Configure Docker files for backend and frontend (`docker-compose.yml` and `Dockerfile`s)
 
 ---
 
