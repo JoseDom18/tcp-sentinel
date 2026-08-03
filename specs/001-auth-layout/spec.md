@@ -8,6 +8,11 @@
 
 **Input**: User description: "iniciaremos con el proyecto en el frontend y backend cada uno es su carpeta, quiero primero inicializemos con la feature de login que nos permita entrar al sistema y nos muestre la pantallla p o layout principal que tendra un menu desplegable a la do izquierdo de la pantalla odnde posteriormente estarn todos lo modulos"
 
+## Clarifications
+### Session 2026-08-03
+- Q: Metodología de Autenticación → A: JWT (JSON Web Tokens)
+- Q: Comportamiento del Menú Lateral por Rol → A: Dinámico (Basado en Rol)
+- Q: Tiempo de Expiración de Sesión por Inactividad → A: 8 a 12 horas
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Inicio de Sesión (Priority: P1)
@@ -40,7 +45,7 @@ Una vez autenticado, el usuario debe ver una estructura de interfaz (layout) que
 
 ### Edge Cases
 
-- ¿Qué sucede si la sesión expira por inactividad?
+- **Expiración de Sesión**: La sesión debe expirar automáticamente tras 8 a 12 horas de inactividad, forzando un nuevo login, para cubrir un turno operativo de campo.
 - ¿Cómo se comporta el menú lateral en pantallas de menor tamaño (ej. tablets en campo)?
 
 ## Requirements *(mandatory)*
@@ -50,9 +55,10 @@ Una vez autenticado, el usuario debe ver una estructura de interfaz (layout) que
 - **FR-001**: El sistema DEBE proveer una pantalla de inicio de sesión segura (usuario/contraseña).
 - **FR-002**: El sistema DEBE validar las credenciales contra la base de datos de usuarios.
 - **FR-003**: El sistema DEBE mostrar un layout principal persistente tras una autenticación exitosa.
-- **FR-004**: El layout principal DEBE incluir un menú lateral (sidebar) en la parte izquierda.
-- **FR-005**: El menú lateral DEBE contener enlaces (placeholders por ahora) para los futuros módulos del sistema.
+- **FR-004**: El layout principal DEBE incluir un menú lateral (sidebar) dinámico en la parte izquierda, mostrando únicamente las opciones a las que el rol del usuario (Operador o Administrador) tenga acceso.
+- **FR-005**: El menú lateral DEBE contener enlaces (placeholders por ahora) para los futuros módulos del sistema, filtrados por rol.
 - **FR-006**: El sistema DEBE permitir al usuario cerrar su sesión de forma segura.
+- **FR-007**: El token JWT DEBE transmitirse y almacenarse de forma segura utilizando cookies HTTP-Only (o mecanismos equivalentes) para proteger contra accesos no autorizados mediante scripts del lado del cliente (XSS).
 
 ### Key Entities
 
@@ -70,5 +76,5 @@ Una vez autenticado, el usuario debe ver una estructura de interfaz (layout) que
 ## Assumptions
 
 - La administración y creación inicial de usuarios se realizará posteriormente o mediante scripts semilla (seeding) para este primer incremento.
-- Se utilizarán tokens seguros (ej. JWT) o sesiones seguras para mantener el estado de autenticación entre peticiones.
+- Se utilizarán JSON Web Tokens (JWT) para mantener el estado de autenticación de forma segura y escalable, dado que es ideal para desacoplar el frontend React del backend.
 - El proceso de recuperación de contraseña no forma parte de este MVP inicial.
