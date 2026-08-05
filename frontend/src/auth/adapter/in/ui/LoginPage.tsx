@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { FiUser, FiLock } from 'react-icons/fi';
 import { useAuth } from '../../../application/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 
 export const LoginPage: React.FC = () => {
   const [username, setUsername] = useState('');
@@ -34,9 +34,9 @@ export const LoginPage: React.FC = () => {
     <div className="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(circle_at_top_left,_var(--tw-gradient-stops))] from-slate-800 to-slate-900">
       <div className="w-full max-w-[400px] p-10 rounded-2xl bg-slate-800/70 backdrop-blur-md border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.3)]">
         <h1 className="text-3xl font-semibold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent text-center mb-8">
-          TCP Sentinel II
+          TCP Sentinel
         </h1>
-        
+
         {error && <div className="text-sm text-red-500 mt-[-0.75rem] mb-4 p-2 bg-red-500/10 border-l-[3px] border-red-500 rounded">{error}</div>}
 
         <form onSubmit={handleSubmit}>
@@ -77,6 +77,13 @@ export const LoginPage: React.FC = () => {
           <button type="submit" className="w-full bg-blue-500 text-white border-none py-3 px-6 rounded-lg font-medium cursor-pointer transition-all hover:bg-blue-600 hover:-translate-y-[1px] disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2 mt-4" disabled={isLoading}>
             {isLoading ? 'Iniciando sesión...' : 'Ingresar'}
           </button>
+          
+          <div className="mt-6 text-center text-sm text-slate-400">
+            ¿Eres un usuario nuevo?{' '}
+            <Link to="/setup-account" className="text-blue-400 hover:text-blue-300 font-medium transition-colors">
+              Activa tu cuenta
+            </Link>
+          </div>
         </form>
       </div>
     </div>

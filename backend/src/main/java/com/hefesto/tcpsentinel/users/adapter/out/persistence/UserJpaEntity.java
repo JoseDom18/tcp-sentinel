@@ -1,19 +1,16 @@
-package com.hefesto.tcpsentinel.auth.adapter.out.persistence;
+package com.hefesto.tcpsentinel.users.adapter.out.persistence;
 
-import com.hefesto.tcpsentinel.auth.domain.Role;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.Column;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
-
-import lombok.Getter;
-import lombok.Setter;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
 
 @Entity
 @Table(name = "users")
@@ -38,9 +35,8 @@ public class UserJpaEntity {
     @Column(nullable = false)
     private String password;
 
-    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private Role rol;
+    private String rol;
 
     @Column(name = "is_active", nullable = false)
     private boolean isActive;

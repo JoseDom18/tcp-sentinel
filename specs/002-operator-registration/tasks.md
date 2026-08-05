@@ -10,7 +10,7 @@
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Ensure project structure matches plan (sub-packages for hexagonal layout) in `backend/` and `frontend/`
+- [x] T001 Ensure project structure matches plan (sub-packages for hexagonal layout) in `backend/` and `frontend/`
 
 ---
 
@@ -20,8 +20,8 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T002 Convert Liquibase changeset to pure SQL in `backend/src/main/resources/db/changelog/changesets/001_create_users_table.sql` (and update master.yaml) per Constitution v1.13.0
-- [ ] T003 [P] Create Reusable generic DataTable component in `frontend/src/common/adapter/in/ui/DataTable.tsx`
+- [x] T002 Convert Liquibase changeset to pure SQL in `backend/src/main/resources/db/changelog/changesets/001_create_users_table.sql` (and update master.yaml) per Constitution v1.13.0
+- [x] T003 [P] Create Reusable generic DataTable component in `frontend/src/common/adapter/in/ui/DataTable.tsx`
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -35,14 +35,14 @@
 
 ### Implementation for User Story 1
 
-- [ ] T004 [P] [US1] Create CreateUserCommand and CreateUserUseCase in `backend/src/main/java/com/hefesto/tcpsentinel/users/application/port/in/`
-- [ ] T005 [P] [US1] Create SaveUserPort in `backend/src/main/java/com/hefesto/tcpsentinel/users/application/port/out/SaveUserPort.java`
-- [ ] T006 [US1] Implement CreateUserService in `backend/src/main/java/com/hefesto/tcpsentinel/users/application/service/CreateUserService.java`
-- [ ] T007 [P] [US1] Create CreateUserController in `backend/src/main/java/com/hefesto/tcpsentinel/users/adapter/in/web/CreateUserController.java`
-- [ ] T008 [P] [US1] Create UserJpaEntity mapping in `backend/src/main/java/com/hefesto/tcpsentinel/users/adapter/out/persistence/UserJpaEntity.java`
-- [ ] T009 [US1] Implement SaveUserPersistenceAdapter in `backend/src/main/java/com/hefesto/tcpsentinel/users/adapter/out/persistence/SaveUserPersistenceAdapter.java`
-- [ ] T010 [P] [US1] Create Admin UI modal in `frontend/src/users/adapter/in/ui/CreateUserModal.tsx`
-- [ ] T011 [US1] Integrate Admin UI modal with CreateUser API in `frontend/src/users/adapter/out/api/UsersApi.ts`
+- [x] T004 [P] [US1] Create CreateUserCommand and CreateUserUseCase in `backend/src/main/java/com/hefesto/tcpsentinel/users/application/port/in/`
+- [x] T005 [P] [US1] Create SaveUserPort in `backend/src/main/java/com/hefesto/tcpsentinel/users/application/port/out/SaveUserPort.java`
+- [x] T006 [US1] Implement CreateUserService in `backend/src/main/java/com/hefesto/tcpsentinel/users/application/service/CreateUserService.java`
+- [x] T007 [P] [US1] Create CreateUserController in `backend/src/main/java/com/hefesto/tcpsentinel/users/adapter/in/web/CreateUserController.java`
+- [x] T008 [P] [US1] Create UserJpaEntity mapping in `backend/src/main/java/com/hefesto/tcpsentinel/users/adapter/out/persistence/UserJpaEntity.java`
+- [x] T009 [US1] Implement SaveUserPersistenceAdapter in `backend/src/main/java/com/hefesto/tcpsentinel/users/adapter/out/persistence/SaveUserPersistenceAdapter.java`
+- [x] T010 [P] [US1] Create Admin UI modal in `frontend/src/users/adapter/in/ui/CreateUserModal.tsx`
+- [x] T011 [US1] Integrate Admin UI modal with CreateUser API in `frontend/src/users/adapter/out/api/UsersApi.ts`
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
 
@@ -56,13 +56,13 @@
 
 ### Implementation for User Story 2
 
-- [ ] T012 [P] [US2] Create ValidateUsernameCommand and SetupAccountCommand in `backend/src/main/java/com/hefesto/tcpsentinel/auth/application/port/in/`
-- [ ] T013 [P] [US2] Create FindUserByUsernamePort and UpdateUserPort in `backend/src/main/java/com/hefesto/tcpsentinel/auth/application/port/out/`
-- [ ] T014 [US2] Implement OperatorSetupService in `backend/src/main/java/com/hefesto/tcpsentinel/auth/application/service/OperatorSetupService.java` (including inactive constraint logic)
-- [ ] T015 [P] [US2] Create ValidateUsernameController and SetupAccountController in `backend/src/main/java/com/hefesto/tcpsentinel/auth/adapter/in/web/`
-- [ ] T016 [US2] Implement AuthPersistenceAdapter in `backend/src/main/java/com/hefesto/tcpsentinel/auth/adapter/out/persistence/AuthPersistenceAdapter.java`
-- [ ] T017 [P] [US2] Create "Nuevo Usuario" login modal in `frontend/src/auth/adapter/in/ui/OperatorSetupModal.tsx`
-- [ ] T018 [US2] Integrate OperatorSetupModal with API endpoints in `frontend/src/auth/adapter/out/api/AuthApi.ts`
+- [x] T012 [P] [US2] Create AccountClaimCommand and AccountClaimUseCase in `backend/src/main/java/com/hefesto/tcpsentinel/users/application/port/in/`
+- [x] T013 [P] [US2] Create FindUserPort and UpdateUserPort in `backend/src/main/java/com/hefesto/tcpsentinel/users/application/port/out/`
+- [x] T014 [US2] Implement AccountClaimService in `backend/src/main/java/com/hefesto/tcpsentinel/users/application/service/AccountClaimService.java`
+- [x] T015 [P] [US2] Create AccountClaimController in `backend/src/main/java/com/hefesto/tcpsentinel/users/adapter/in/web/AccountClaimController.java`
+- [x] T016 [US2] Implement FindUser and UpdateUser in SaveUserPersistenceAdapter in `backend/src/main/java/com/hefesto/tcpsentinel/users/adapter/out/persistence/SaveUserPersistenceAdapter.java`
+- [x] T017 [P] [US2] Create SetupAccount Form Component in `frontend/src/users/adapter/in/ui/SetupAccountForm.tsx`
+- [x] T018 [US2] Integrate SetupAccount with AccountClaim API in `frontend/src/users/adapter/out/api/UsersApi.ts`
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
 
@@ -76,13 +76,13 @@
 
 ### Implementation for User Story 3
 
-- [ ] T019 [P] [US3] Create Commands/Queries for List, Update, SoftDelete in `backend/src/main/java/com/hefesto/tcpsentinel/users/application/port/in/`
-- [ ] T020 [P] [US3] Create Ports for LoadUsers, UpdateUser in `backend/src/main/java/com/hefesto/tcpsentinel/users/application/port/out/`
-- [ ] T021 [US3] Implement ListUsersService, UpdateUserService, DeleteUserService in `backend/src/main/java/com/hefesto/tcpsentinel/users/application/service/`
-- [ ] T022 [P] [US3] Create ListUsersController, UpdateUserController, DeleteUserController in `backend/src/main/java/com/hefesto/tcpsentinel/users/adapter/in/web/`
-- [ ] T023 [US3] Implement persistence adapters for queries/updates in `backend/src/main/java/com/hefesto/tcpsentinel/users/adapter/out/persistence/`
-- [ ] T024 [P] [US3] Create Users module main view in `frontend/src/users/adapter/in/ui/UsersView.tsx` using the `DataTable` component
-- [ ] T025 [US3] Integrate UsersView with API for List, Edit, Delete in `frontend/src/users/adapter/out/api/UsersApi.ts`
+- [x] T019 [P] [US3] Create Commands/Queries for List, Update, SoftDelete in `backend/src/main/java/com/hefesto/tcpsentinel/users/application/port/in/`
+- [x] T020 [P] [US3] Create Ports for LoadUsers, UpdateUser in `backend/src/main/java/com/hefesto/tcpsentinel/users/application/port/out/`
+- [x] T021 [US3] Implement ListUsersService, UpdateUserService, DeleteUserService in `backend/src/main/java/com/hefesto/tcpsentinel/users/application/service/`
+- [x] T022 [P] [US3] Create ListUsersController, UpdateUserController, DeleteUserController in `backend/src/main/java/com/hefesto/tcpsentinel/users/adapter/in/web/`
+- [x] T023 [US3] Implement persistence adapters for queries/updates in `backend/src/main/java/com/hefesto/tcpsentinel/users/adapter/out/persistence/`
+- [x] T024 [P] [US3] Create Users module main view in `frontend/src/users/adapter/in/ui/UsersView.tsx` using the `DataTable` component
+- [x] T025 [US3] Integrate UsersView with API for List, Edit, Delete in `frontend/src/users/adapter/out/api/UsersApi.ts`
 
 **Checkpoint**: All user stories should now be independently functional
 

@@ -4,6 +4,9 @@ import com.hefesto.tcpsentinel.auth.application.port.in.LoginCommand;
 import com.hefesto.tcpsentinel.auth.application.port.in.LoginUseCase;
 import com.hefesto.tcpsentinel.auth.application.port.out.GenerateTokenPort;
 import com.hefesto.tcpsentinel.auth.application.port.out.LoadUserPort;
+
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import lombok.AccessLevel;
@@ -19,14 +22,14 @@ class LoginService implements LoginUseCase {
     @Override
     public String login(LoginCommand command) {
         var user = loadUserPort.loadUserByUsername(command.username())
-            .orElseThrow(() -> new org.springframework.security.authentication.BadCredentialsException("Credenciales inválidas"));
+            .orElseThrow(() -> new BadCredentialsException("Credenciales inválidas"));
             
         if (!passwordEncoder.matches(command.password(), user.getPassword())) {
-            throw new org.springframework.security.authentication.BadCredentialsException("Credenciales inválidas");
+            throw new BadCredentialsException("Credenciales inválidas");
         }
         
         if (!user.isActive()) {
-            throw new org.springframework.security.authentication.DisabledException("Usuario inactivo");
+            throw new DisabledException("Usuario inactivo");
         }
         
         return generateTokenPort.generateToken(user);
