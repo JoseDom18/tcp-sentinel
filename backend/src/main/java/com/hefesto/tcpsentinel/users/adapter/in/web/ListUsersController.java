@@ -1,7 +1,9 @@
 package com.hefesto.tcpsentinel.users.adapter.in.web;
 
 import com.hefesto.tcpsentinel.users.application.port.in.ListUsersQuery;
-import com.hefesto.tcpsentinel.users.domain.User;
+
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -12,14 +14,11 @@ import java.util.UUID;
 import java.time.LocalDateTime;
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/users")
 class ListUsersController {
 
     private final ListUsersQuery listUsersQuery;
-
-    ListUsersController(ListUsersQuery listUsersQuery) {
-        this.listUsersQuery = listUsersQuery;
-    }
 
     @GetMapping
     ResponseEntity<List<UserResponse>> listUsers() {

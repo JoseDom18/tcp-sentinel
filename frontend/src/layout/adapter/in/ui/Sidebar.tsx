@@ -1,17 +1,17 @@
 import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { FiLogOut, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
-import { useAuth } from '../../../../auth/application/AuthContext';
+import { useAuthStore } from '../../../../auth/application/service/useAuthStore';
 import { menuItems } from '../../../domain/menuItems';
 
 export const Sidebar: React.FC = () => {
-  const { username, logout } = useAuth();
+  const username = useAuthStore((state) => state.username);
+  const role = useAuthStore((state) => state.role);
+  const logout = useAuthStore((state) => state.logout);
   const navigate = useNavigate();
   const [isCollapsed, setIsCollapsed] = useState(false);
 
-  // For MVP, if we don't have a role, we'll assume we can see everything
-  // In a real scenario, we'd check `item.rolesAllowed.includes(currentUser.rol)`
-  const visibleItems = menuItems; 
+  const visibleItems = menuItems.filter((item) => item.rolesAllowed.includes((role as any) || '')); 
 
   const handleLogout = async () => {
     await logout();
@@ -57,8 +57,8 @@ export const Sidebar: React.FC = () => {
             <span className="text-sm font-medium text-slate-50">
               {username || 'Usuario'}
             </span>
-            <span className="text-xs text-slate-400">
-              Admin
+            <span className="text-xs text-slate-400 capitalize">
+              {role?.toLowerCase() || 'Operador'}
             </span>
           </div>
         </div>

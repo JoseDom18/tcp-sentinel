@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { FiUser, FiLock } from 'react-icons/fi';
-import { useAuth } from '../../../application/AuthContext';
+import { useAuthStore } from '../../../application/service/useAuthStore';
 import { useNavigate, Link } from 'react-router-dom';
 
 export const LoginPage: React.FC = () => {
@@ -8,7 +8,7 @@ export const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const { login } = useAuth();
+  const login = useAuthStore((state) => state.login);
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {

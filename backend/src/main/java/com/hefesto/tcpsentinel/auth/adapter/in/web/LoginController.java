@@ -1,7 +1,7 @@
 package com.hefesto.tcpsentinel.auth.adapter.in.web;
 
-import com.hefesto.tcpsentinel.auth.application.port.in.LoginCommand;
 import com.hefesto.tcpsentinel.auth.application.port.in.LoginUseCase;
+import com.hefesto.tcpsentinel.auth.application.port.in.LoginResult;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
@@ -22,9 +22,9 @@ public class LoginController {
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
-        String token = loginUseCase.login(new LoginCommand(request.username(), request.password()));
+        LoginResult result = loginUseCase.login(new com.hefesto.tcpsentinel.auth.application.port.in.LoginCommand(request.username(), request.password()));
         
-        ResponseCookie cookie = ResponseCookie.from("jwt", token)
+        ResponseCookie cookie = ResponseCookie.from("jwt", result.token())
                 .httpOnly(true)
                 .secure(false) // Change to true in production with HTTPS
                 .path("/")
@@ -33,7 +33,7 @@ public class LoginController {
                 
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
-                .body(new LoginResponse(request.username()));
+                .body(new LoginResponse(request.username(), result.role()));
     }
     
     public record LoginRequest(
@@ -41,5 +41,5 @@ public class LoginController {
         @NotBlank(message = "La contraseña es requerida") String password
     ) {}
     
-    public record LoginResponse(String username) {}
+    public record LoginResponse(String username, String role) {}
 }
