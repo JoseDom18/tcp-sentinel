@@ -2,9 +2,8 @@ package com.hefesto.tcpsentinel.auth.adapter.out.persistence;
 
 import com.hefesto.tcpsentinel.auth.application.port.out.LoadUserPort;
 import com.hefesto.tcpsentinel.auth.domain.Role;
-import com.hefesto.tcpsentinel.auth.domain.User;
-import com.hefesto.tcpsentinel.users.application.port.out.FindUserPort;
-
+import com.hefesto.tcpsentinel.auth.domain.AuthUser;
+import com.hefesto.tcpsentinel.users.application.port.in.FindUserUseCase;
 import java.util.Optional;
 
 import lombok.AccessLevel;
@@ -13,12 +12,12 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 class UserPersistenceAdapter implements LoadUserPort {
 
-    private final FindUserPort findUserPort;
+    private final FindUserUseCase findUserUseCase;
 
     @Override
-    public Optional<User> loadUserByUsername(String username) {
-        return findUserPort.findByUserName(username)
-                .map(user -> new User(
+    public Optional<AuthUser> loadUserByUsername(String username) {
+        return findUserUseCase.findByUserName(username)
+                .map(user -> new AuthUser(
                         user.getId(),
                         user.getName(),
                         user.getLastName(),

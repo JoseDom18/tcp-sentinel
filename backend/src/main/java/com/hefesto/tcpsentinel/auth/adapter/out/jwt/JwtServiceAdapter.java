@@ -1,7 +1,7 @@
 package com.hefesto.tcpsentinel.auth.adapter.out.jwt;
 
 import com.hefesto.tcpsentinel.auth.application.port.out.GenerateTokenPort;
-import com.hefesto.tcpsentinel.auth.domain.User;
+import com.hefesto.tcpsentinel.auth.domain.AuthUser;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
@@ -20,7 +20,7 @@ class JwtServiceAdapter implements GenerateTokenPort {
     }
 
     @Override
-    public String generateToken(User user) {
+    public String generateToken(AuthUser user) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + expirationMs);
 

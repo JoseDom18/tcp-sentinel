@@ -30,8 +30,12 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({ isOpen, onClos
         setSuccess(false);
         setUserName('');
       }, 1500);
-    } catch (err) {
-      setError('Error al registrar el usuario.');
+    } catch (err: any) {
+      if (err.response?.status === 409) {
+        setError('El nombre de usuario ya está en uso.');
+      } else {
+        setError('Error al registrar el usuario.');
+      }
     } finally {
       setIsSubmitting(false);
     }

@@ -2,6 +2,9 @@ package com.hefesto.tcpsentinel.users.adapter.in.web;
 
 import com.hefesto.tcpsentinel.users.application.port.in.UpdateUserCommand;
 import com.hefesto.tcpsentinel.users.application.port.in.UpdateUserUseCase;
+
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -11,14 +14,11 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/users")
 class UpdateUserController {
 
     private final UpdateUserUseCase updateUserUseCase;
-
-    UpdateUserController(UpdateUserUseCase updateUserUseCase) {
-        this.updateUserUseCase = updateUserUseCase;
-    }
 
     @PutMapping("/{id}")
     ResponseEntity<Void> updateUser(@PathVariable UUID id, @RequestBody UpdateUserRequest request) {

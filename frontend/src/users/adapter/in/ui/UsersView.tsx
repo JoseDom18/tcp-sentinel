@@ -4,12 +4,25 @@ import type { ColumnDef } from '../../../../common/adapter/in/ui/DataTable';
 import { UsersApi } from '../../out/api/UsersApi';
 import type { UserResponse } from '../../out/api/UsersApiTypes';
 import { FiEdit2, FiTrash2, FiPlus } from 'react-icons/fi';
+import { MdRestore } from 'react-icons/md';
 import { CreateUserModal } from './CreateUserModal';
+import { EditUserModal } from './EditUserModal';
+import { ConfirmModal } from '../../../../common/adapter/in/ui/ConfirmModal';
 
 export const UsersView: React.FC = () => {
   const [users, setUsers] = useState<UserResponse[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedUserForEdit, setSelectedUserForEdit] = useState<UserResponse | null>(null);
+  const [confirmConfig, setConfirmConfig] = useState({
+    isOpen: false,
+    title: '',
+    message: '',
+    onConfirm: () => {},
+  });
+
+  const closeConfirm = () => setConfirmConfig({ ...confirmConfig, isOpen: false });
 
   const fetchUsers = async () => {
     try {
@@ -25,14 +38,43 @@ export const UsersView: React.FC = () => {
     fetchUsers();
   }, []);
 
-  const handleDelete = async (id: string) => {
-    if (!window.confirm('¿Estás seguro de eliminar este usuario? (Soft delete)')) return;
-    try {
-      await UsersApi.deleteUser(id);
-      fetchUsers();
-    } catch (err) {
-      alert('Error al eliminar usuario');
-    }
+  const handleDelete = (id: string) => {
+    setConfirmConfig({
+      isOpen: true,
+      title: 'Eliminar Usuario',
+      message: '¿Estás seguro de eliminar este usuario? (Soft delete)',
+      onConfirm: async () => {
+        try {
+          await UsersApi.deleteUser(id);
+          fetchUsers();
+          closeConfirm();
+        } catch (err) {
+          alert('Error al eliminar usuario');
+        }
+      }
+    });
+  };
+
+  const handleActivate = (id: string) => {
+    setConfirmConfig({
+      isOpen: true,
+      title: 'Reactivar Usuario',
+      message: '¿Estás seguro de reactivar este usuario?',
+      onConfirm: async () => {
+        try {
+          await UsersApi.activateUser(id);
+          fetchUsers();
+          closeConfirm();
+        } catch (err) {
+          alert('Error al reactivar usuario');
+        }
+      }
+    });
+  };
+
+  const handleEdit = (user: UserResponse) => {
+    setSelectedUserForEdit(user);
+    setIsEditModalOpen(true);
   };
 
   const columns: ColumnDef<UserResponse>[] = [
@@ -79,20 +121,32 @@ export const UsersView: React.FC = () => {
       header: 'Acciones',
       cell: (row) => (
         <div className="flex space-x-2">
-          <button 
-            className="p-1.5 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg transition-colors"
-            title="Editar Usuario"
-            onClick={() => alert('Edición próximamente')}
-          >
-            <FiEdit2 size={18} />
-          </button>
-          <button 
-            className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
-            title="Eliminar Usuario"
-            onClick={() => handleDelete(row.id)}
-          >
-            <FiTrash2 size={18} />
-          </button>
+          {row.isActive ? (
+            <>
+              <button 
+                className="p-1.5 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg transition-colors"
+                title="Editar Usuario"
+                onClick={() => handleEdit(row)}
+              >
+                <FiEdit2 size={18} />
+              </button>
+              <button 
+                className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                title="Eliminar Usuario"
+                onClick={() => handleDelete(row.id)}
+              >
+                <FiTrash2 size={18} />
+              </button>
+            </>
+          ) : (
+            <button 
+              className="p-1.5 text-gray-500 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 rounded-lg transition-colors"
+              title="Reactivar Usuario"
+              onClick={() => handleActivate(row.id)}
+            >
+              <MdRestore size={20} />
+            </button>
+          )}
         </div>
       ),
     },
@@ -130,6 +184,21 @@ export const UsersView: React.FC = () => {
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         onSuccess={fetchUsers}
+      />
+      
+      <EditUserModal
+        isOpen={isEditModalOpen}
+        user={selectedUserForEdit}
+        onClose={() => setIsEditModalOpen(false)}
+        onSuccess={fetchUsers}
+      />
+
+      <ConfirmModal
+        isOpen={confirmConfig.isOpen}
+        title={confirmConfig.title}
+        message={confirmConfig.message}
+        onConfirm={confirmConfig.onConfirm}
+        onCancel={closeConfirm}
       />
     </div>
   );

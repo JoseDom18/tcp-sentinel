@@ -5,6 +5,7 @@ import com.hefesto.tcpsentinel.users.application.port.in.UpdateUserUseCase;
 import com.hefesto.tcpsentinel.users.application.port.out.FindUserPort;
 import com.hefesto.tcpsentinel.users.application.port.out.UpdateUserPort;
 import com.hefesto.tcpsentinel.users.domain.User;
+import java.time.LocalDateTime;
 
 class UpdateUserService implements UpdateUserUseCase {
 
@@ -29,7 +30,9 @@ class UpdateUserService implements UpdateUserUseCase {
                 existing.getUserName(),
                 existing.getPassword(),
                 command.role(),
-                command.isActive()
+                command.isActive(),
+                existing.getCreateAt(),
+                LocalDateTime.now()
         );
 
         updateUserPort.update(updated);

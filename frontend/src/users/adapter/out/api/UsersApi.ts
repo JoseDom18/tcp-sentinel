@@ -27,4 +27,8 @@ export const UsersApi = {
   deleteUser: async (id: string): Promise<void> => {
     await apiClient.delete(`/users/${id}`);
   },
+
+  activateUser: async (id: string): Promise<void> => {
+    await apiClient.patch(`/users/${id}/activate`);
+  },
 };

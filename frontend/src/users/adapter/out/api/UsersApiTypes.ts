@@ -5,6 +5,8 @@ export interface UserResponse {
   lastName: string;
   role: string;
   isActive: boolean;
+  createdAt: string;
+  modifiedAt: string;
 }
 
 export interface UpdateUserRequest {

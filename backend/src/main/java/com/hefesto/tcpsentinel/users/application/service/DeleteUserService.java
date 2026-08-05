@@ -4,6 +4,7 @@ import com.hefesto.tcpsentinel.users.application.port.in.DeleteUserUseCase;
 import com.hefesto.tcpsentinel.users.application.port.out.FindUserPort;
 import com.hefesto.tcpsentinel.users.application.port.out.UpdateUserPort;
 import com.hefesto.tcpsentinel.users.domain.User;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 class DeleteUserService implements DeleteUserUseCase {
@@ -29,7 +30,9 @@ class DeleteUserService implements DeleteUserUseCase {
                 existing.getUserName(),
                 existing.getPassword(),
                 existing.getRole(),
-                false // soft delete
+                false, // soft delete
+                existing.getCreateAt(),
+                LocalDateTime.now()
         );
 
         updateUserPort.update(deleted);

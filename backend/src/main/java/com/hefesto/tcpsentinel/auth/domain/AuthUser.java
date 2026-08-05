@@ -6,7 +6,7 @@ import java.util.UUID;
 import lombok.Getter;
 
 @Getter
-public class User {
+public class AuthUser {
     private final UUID id;
     private final String name;
     private final String lastName;
@@ -17,7 +17,7 @@ public class User {
     private final LocalDateTime createAt;
     private final LocalDateTime modifiedAt;
 
-    public User(UUID id, String name, String lastName, String userName, String password, Role rol, boolean isActive, LocalDateTime createAt, LocalDateTime modifiedAt) {
+    public AuthUser(UUID id, String name, String lastName, String userName, String password, Role rol, boolean isActive, LocalDateTime createAt, LocalDateTime modifiedAt) {
         if (userName == null || userName.isBlank() || userName.length() > 50) {
             throw new IllegalArgumentException("Invalid username");
         }

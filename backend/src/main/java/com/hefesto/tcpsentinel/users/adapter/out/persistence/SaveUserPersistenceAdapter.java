@@ -5,18 +5,18 @@ import com.hefesto.tcpsentinel.users.application.port.out.LoadUsersPort;
 import com.hefesto.tcpsentinel.users.application.port.out.SaveUserPort;
 import com.hefesto.tcpsentinel.users.application.port.out.UpdateUserPort;
 import com.hefesto.tcpsentinel.users.domain.User;
+
+import lombok.RequiredArgsConstructor;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+@RequiredArgsConstructor
 class SaveUserPersistenceAdapter implements SaveUserPort, FindUserPort, UpdateUserPort, LoadUsersPort {
 
     private final UserRepository userRepository;
-
-    SaveUserPersistenceAdapter(UserRepository userRepository) {
-        this.userRepository = userRepository;
-    }
 
     @Override
     public void save(User user) {
@@ -44,7 +44,9 @@ class SaveUserPersistenceAdapter implements SaveUserPort, FindUserPort, UpdateUs
                         entity.getUserName(),
                         entity.getPassword(),
                         entity.getRol(),
-                        entity.isActive()
+                        entity.isActive(),
+                        entity.getCreateAt(),
+                        entity.getModifiedAt()
                 ));
     }
 
@@ -58,7 +60,9 @@ class SaveUserPersistenceAdapter implements SaveUserPort, FindUserPort, UpdateUs
                         entity.getUserName(),
                         entity.getPassword(),
                         entity.getRol(),
-                        entity.isActive()
+                        entity.isActive(),
+                        entity.getCreateAt(),
+                        entity.getModifiedAt()
                 ));
     }
 
@@ -87,7 +91,9 @@ class SaveUserPersistenceAdapter implements SaveUserPort, FindUserPort, UpdateUs
                         entity.getUserName(),
                         entity.getPassword(),
                         entity.getRol(),
-                        entity.isActive()
+                        entity.isActive(),
+                        entity.getCreateAt(),
+                        entity.getModifiedAt()
                 ))
                 .collect(Collectors.toList());
     }
