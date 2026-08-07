@@ -1,6 +1,7 @@
 package com.hefesto.tcpsentinel.auth.adapter.in.web;
 
 import com.hefesto.tcpsentinel.auth.application.port.in.LoginUseCase;
+import com.hefesto.tcpsentinel.auth.application.port.in.LoginCommand;
 import com.hefesto.tcpsentinel.auth.application.port.in.LoginResult;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
@@ -22,7 +23,7 @@ public class LoginController {
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
-        LoginResult result = loginUseCase.login(new com.hefesto.tcpsentinel.auth.application.port.in.LoginCommand(request.username(), request.password()));
+        LoginResult result = loginUseCase.login(new LoginCommand(request.username(), request.password()));
         
         ResponseCookie cookie = ResponseCookie.from("jwt", result.token())
                 .httpOnly(true)
