@@ -23,9 +23,9 @@
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create base feature directories for backend in `backend/src/main/java/com/hefesto/tcpsentinel/auxiliary/`
-- [ ] T002 Create base feature directories for frontend in `frontend/src/features/auxiliary/`
-- [ ] T003 Create Liquibase changelog in `backend/src/main/resources/db/changelog/002-create-auxiliaries-table.sql` and include in `db.changelog-master.yaml`
+- [x] T001 Create base feature directories for backend in `backend/src/main/java/com/hefesto/tcpsentinel/auxiliary/`
+- [x] T002 Create base feature directories for frontend in `frontend/src/features/auxiliary/`
+- [x] T003 Create Liquibase changelog in `backend/src/main/resources/db/changelog/002-create-auxiliaries-table.sql` and include in `db.changelog-master.yaml`
 
 ---
 
@@ -35,9 +35,9 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T004 Implement `Auxiliary` domain entity in `backend/src/main/java/com/hefesto/tcpsentinel/auxiliary/domain/Auxiliary.java`
-- [ ] T005 [P] Implement `AuxiliaryJpaEntity` and `AuxiliaryRepository` (Spring Data JPA) in `backend/src/main/java/com/hefesto/tcpsentinel/auxiliary/adapter/out/persistence/`
-- [ ] T006 [P] Define TypeScript domain interfaces (`Auxiliary`) in `frontend/src/features/auxiliary/domain/Auxiliary.ts`
+- [x] T004 Implement `Auxiliary` domain entity in `backend/src/main/java/com/hefesto/tcpsentinel/auxiliary/domain/Auxiliary.java`
+- [x] T005 [P] Implement `AuxiliaryJpaEntity` and `AuxiliaryRepository` (Spring Data JPA) in `backend/src/main/java/com/hefesto/tcpsentinel/auxiliary/adapter/out/persistence/`
+- [x] T006 [P] Define TypeScript domain interfaces (`Auxiliary`) in `frontend/src/features/auxiliary/domain/Auxiliary.ts`
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -51,19 +51,19 @@
 
 ### Implementation for User Story 1 (Backend)
 
-- [ ] T007 [US1] Create Commands/Queries (`CreateAuxiliaryCommand`, `ListAuxiliariesQuery`) and Input Ports (`CreateAuxiliaryUseCase`, `ListAuxiliariesUseCase`) in `backend/src/main/java/com/hefesto/tcpsentinel/auxiliary/application/port/in/`
-- [ ] T008 [P] [US1] Create Output Ports (`SaveAuxiliaryPort`, `LoadAuxiliariesPort`) in `backend/src/main/java/com/hefesto/tcpsentinel/auxiliary/application/port/out/`
-- [ ] T009 [US1] Implement separate services `CreateAuxiliaryService` and `ListAuxiliariesService` in `backend/src/main/java/com/hefesto/tcpsentinel/auxiliary/application/service/`
-- [ ] T010 [P] [US1] Implement Persistence Adapter (`AuxiliaryPersistenceAdapter`) mapping to JPA repository in `backend/src/main/java/com/hefesto/tcpsentinel/auxiliary/adapter/out/persistence/`
-- [ ] T011 [US1] Implement segmented Web Controllers `CreateAuxiliaryController` (POST) and `ListAuxiliariesController` (GET) in `backend/src/main/java/com/hefesto/tcpsentinel/auxiliary/adapter/in/web/`
+- [x] T007 [US1] Create Commands/Queries (`CreateAuxiliaryCommand`, `ListAuxiliariesQuery`) and Input Ports (`CreateAuxiliaryUseCase`, `ListAuxiliariesUseCase`) in `backend/src/main/java/com/hefesto/tcpsentinel/auxiliary/application/port/in/`
+- [x] T008 [P] [US1] Create Output Ports (`SaveAuxiliaryPort`, `LoadAuxiliariesPort`) in `backend/src/main/java/com/hefesto/tcpsentinel/auxiliary/application/port/out/`
+- [x] T009 [US1] Implement separate services `CreateAuxiliaryService` and `ListAuxiliariesService` in `backend/src/main/java/com/hefesto/tcpsentinel/auxiliary/application/service/`
+- [x] T010 [P] [US1] Implement Persistence Adapter (`AuxiliaryPersistenceAdapter`) mapping to JPA repository in `backend/src/main/java/com/hefesto/tcpsentinel/auxiliary/adapter/out/persistence/`
+- [x] T011 [US1] Implement segmented Web Controllers `CreateAuxiliaryController` (POST) and `ListAuxiliariesController` (GET) in `backend/src/main/java/com/hefesto/tcpsentinel/auxiliary/adapter/in/web/`
 
 ### Implementation for User Story 1 (Frontend)
 
-- [ ] T012 [P] [US1] Create frontend Out Ports (`CreateAuxiliaryApiPort`, `ListAuxiliariesApiPort`) and implement separate API Adapters for create and list in `frontend/src/features/auxiliary/adapter/out/api/`
-- [ ] T013 [P] [US1] Create frontend In Ports (`CreateAuxiliaryUseCase`, `ListAuxiliariesUseCase`) and implement separate Services (`CreateAuxiliaryService`, `ListAuxiliariesService`) in `frontend/src/features/auxiliary/application/`
-- [ ] T014 [US1] Implement UI Table component to list Auxiliaries in `frontend/src/features/auxiliary/adapter/in/ui/components/AuxiliaryTable.tsx`
-- [ ] T015 [US1] Implement UI Modal component to create Auxiliaries in `frontend/src/features/auxiliary/adapter/in/ui/components/AuxiliaryModal.tsx`
-- [ ] T016 [US1] Integrate Table and Modal into the main page `frontend/src/features/auxiliary/adapter/in/ui/pages/AuxiliariesPage.tsx`, add its route, and add the Auxiliaries link to the Sidebar navigation.
+- [x] T012 [P] [US1] Create frontend Out Ports (`CreateAuxiliaryApiPort`, `ListAuxiliariesApiPort`) and implement separate API Adapters for create and list in `frontend/src/features/auxiliary/adapter/out/api/`
+- [x] T013 [P] [US1] Create frontend In Ports (`CreateAuxiliaryUseCase`, `ListAuxiliariesUseCase`) and implement separate Services (`CreateAuxiliaryService`, `ListAuxiliariesService`) in `frontend/src/features/auxiliary/application/`
+- [x] T014 [US1] Implement UI Table component to list Auxiliaries in `frontend/src/features/auxiliary/adapter/in/ui/components/AuxiliaryTable.tsx`
+- [x] T015 [US1] Implement UI Modal component to create Auxiliaries in `frontend/src/features/auxiliary/adapter/in/ui/components/AuxiliaryModal.tsx`
+- [x] T016 [US1] Integrate Table and Modal into the main page `frontend/src/features/auxiliary/adapter/in/ui/pages/AuxiliariesPage.tsx`, add its route, and add the Auxiliaries link to the Sidebar navigation.
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently.
 
@@ -77,11 +77,11 @@
 
 ### Implementation for User Story 2
 
-- [ ] T017 [P] [US2] Backend: Add `UpdateAuxiliaryCommand`, `UpdateAuxiliaryUseCase`, `UpdateAuxiliaryPort` and implement `UpdateAuxiliaryService.java`
-- [ ] T018 [US2] Backend: Implement segmented Web Controller `UpdateAuxiliaryController` (PUT)
-- [ ] T019 [P] [US2] Frontend: Create `UpdateAuxiliaryApiPort`, API Adapter, and `UpdateAuxiliaryService`.
-- [ ] T020 [US2] Frontend: Update `AuxiliaryModal.tsx` to support editing (pre-filling data, handling `created_at` and `modified_at` as read-only, and logic for the `isActive` toggle button).
-- [ ] T021 [US2] Frontend: Connect edit action from `AuxiliaryTable.tsx` to the `AuxiliaryModal.tsx`.
+- [x] T017 [P] [US2] Backend: Add `UpdateAuxiliaryCommand`, `UpdateAuxiliaryUseCase`, `UpdateAuxiliaryPort` and implement `UpdateAuxiliaryService.java`
+- [x] T018 [US2] Backend: Implement segmented Web Controller `UpdateAuxiliaryController` (PUT)
+- [x] T019 [P] [US2] Frontend: Create `UpdateAuxiliaryApiPort`, API Adapter, and `UpdateAuxiliaryService`.
+- [x] T020 [US2] Frontend: Update `AuxiliaryModal.tsx` to support editing (pre-filling data, handling `created_at` and `modified_at` as read-only, and logic for the `isActive` toggle button).
+- [x] T021 [US2] Frontend: Connect edit action from `AuxiliaryTable.tsx` to the `AuxiliaryModal.tsx`.
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently.
 
@@ -95,10 +95,10 @@
 
 ### Implementation for User Story 3
 
-- [ ] T022 [P] [US3] Backend: Add `DeleteAuxiliaryCommand`, `DeleteAuxiliaryUseCase`, `DeleteAuxiliaryPort` and implement `DeleteAuxiliaryService.java` (using `isActive = false`).
-- [ ] T023 [US3] Backend: Implement segmented Web Controller `DeleteAuxiliaryController` (DELETE)
-- [ ] T024 [P] [US3] Frontend: Create `DeleteAuxiliaryApiPort`, API Adapter, and `DeleteAuxiliaryService`.
-- [ ] T025 [US3] Frontend: Implement delete action in `AuxiliaryTable.tsx` (e.g., con ventana de confirmación).
+- [x] T022 [P] [US3] Backend: Add `DeleteAuxiliaryCommand`, `DeleteAuxiliaryUseCase`, `DeleteAuxiliaryPort` and implement `DeleteAuxiliaryService.java` (using `isActive = false`).
+- [x] T023 [US3] Backend: Implement segmented Web Controller `DeleteAuxiliaryController` (DELETE)
+- [x] T024 [P] [US3] Frontend: Create `DeleteAuxiliaryApiPort`, API Adapter, and `DeleteAuxiliaryService`.
+- [x] T025 [US3] Frontend: Implement delete action in `AuxiliaryTable.tsx` (e.g., con ventana de confirmación).
 
 **Checkpoint**: All user stories should now be independently functional.
 
@@ -108,9 +108,9 @@
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T026 Check global error handling (GlobalExceptionHandler) handles unique constraint violations properly.
-- [ ] T027 Code cleanup and ensure strict compliance with Hexagonal Architecture.
-- [ ] T028 Validate functionality against `quickstart.md` UI/API scenarios.
+- [x] T026 Check global error handling (GlobalExceptionHandler) handles unique constraint violations properly.
+- [x] T027 Code cleanup and ensure strict compliance with Hexagonal Architecture.
+- [x] T028 Validate functionality against `quickstart.md` UI/API scenarios.
 
 ---
 

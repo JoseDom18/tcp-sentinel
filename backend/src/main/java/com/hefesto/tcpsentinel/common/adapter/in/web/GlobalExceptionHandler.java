@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
 import com.hefesto.tcpsentinel.users.domain.exceptions.UserAlreadyExistsException;
+import com.hefesto.tcpsentinel.auxiliary.domain.exceptions.AuxiliaryAlreadyExistsException;
+import com.hefesto.tcpsentinel.auxiliary.domain.exceptions.AuxiliaryNotFoundException;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -75,6 +77,30 @@ public class GlobalExceptionHandler {
                 request.getDescription(false).replace("uri=", "")
         );
         return new ResponseEntity<>(response, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(AuxiliaryAlreadyExistsException.class)
+    public ResponseEntity<StandardErrorResponse> handleAuxiliaryAlreadyExistsException(AuxiliaryAlreadyExistsException ex, WebRequest request) {
+        log.warn("Auxiliary already exists: {}", ex.getMessage());
+        StandardErrorResponse response = new StandardErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Conflict",
+                ex.getMessage(),
+                request.getDescription(false).replace("uri=", "")
+        );
+        return new ResponseEntity<>(response, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(AuxiliaryNotFoundException.class)
+    public ResponseEntity<StandardErrorResponse> handleAuxiliaryNotFoundException(AuxiliaryNotFoundException ex, WebRequest request) {
+        log.warn("Auxiliary not found: {}", ex.getMessage());
+        StandardErrorResponse response = new StandardErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                "Not Found",
+                ex.getMessage(),
+                request.getDescription(false).replace("uri=", "")
+        );
+        return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(Exception.class)

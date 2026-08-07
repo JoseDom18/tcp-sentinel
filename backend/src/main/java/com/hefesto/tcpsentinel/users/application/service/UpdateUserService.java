@@ -5,17 +5,17 @@ import com.hefesto.tcpsentinel.users.application.port.in.UpdateUserUseCase;
 import com.hefesto.tcpsentinel.users.application.port.out.FindUserPort;
 import com.hefesto.tcpsentinel.users.application.port.out.UpdateUserPort;
 import com.hefesto.tcpsentinel.users.domain.User;
+
+import lombok.RequiredArgsConstructor;
+import lombok.AccessLevel;
+
 import java.time.LocalDateTime;
 
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 class UpdateUserService implements UpdateUserUseCase {
 
     private final FindUserPort findUserPort;
     private final UpdateUserPort updateUserPort;
-
-    UpdateUserService(FindUserPort findUserPort, UpdateUserPort updateUserPort) {
-        this.findUserPort = findUserPort;
-        this.updateUserPort = updateUserPort;
-    }
 
     @Override
     public void updateUser(UpdateUserCommand command) {

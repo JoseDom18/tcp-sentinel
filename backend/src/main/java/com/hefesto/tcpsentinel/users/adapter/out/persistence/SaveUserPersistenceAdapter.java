@@ -75,6 +75,7 @@ class SaveUserPersistenceAdapter implements SaveUserPort, FindUserPort, UpdateUs
         existing.setName(user.getName());
         existing.setLastName(user.getLastName());
         existing.setPassword(user.getPassword());
+        existing.setRol(user.getRole());
         existing.setActive(user.isActive());
         existing.setModifiedAt(LocalDateTime.now());
 
