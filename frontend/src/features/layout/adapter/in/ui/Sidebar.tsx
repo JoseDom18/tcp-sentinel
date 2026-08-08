@@ -13,8 +13,8 @@ export const Sidebar: React.FC = () => {
   return (
     <aside className={`flex flex-col bg-slate-800 border-r border-slate-700 transition-[width] duration-300 ease-in-out relative ${isCollapsed ? 'w-20' : 'w-[250px]'}`}>
       <div className={`p-6 border-b border-slate-700 flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
-        <h2 className={`text-xl font-semibold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent ${isCollapsed ? 'hidden' : 'block'}`}>
-          TCP Sentinel
+        <h2 className={`text-xl font-bold text-white tracking-wide ${isCollapsed ? 'hidden' : 'block'}`}>
+          TCP <span className="text-indigo-500">Sentinel</span>
         </h2>
         <button className="p-2 rounded bg-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-700 transition-colors cursor-pointer border-none" onClick={() => setIsCollapsed(!isCollapsed)}>
           {isCollapsed ? <FiChevronRight size={20} /> : <FiChevronLeft size={20} />}

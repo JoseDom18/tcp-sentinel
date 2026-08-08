@@ -58,7 +58,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, description, acti
         )}
 
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 shrink-0 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center font-bold text-white shadow-md">
+          <div className="w-10 h-10 shrink-0 bg-gradient-to-br from-indigo-500 to-indigo-700 rounded-full flex items-center justify-center font-bold text-white shadow-md border border-indigo-400/20">
             {getInitials(username || '')}
           </div>
           <div className="hidden sm:flex flex-col">
