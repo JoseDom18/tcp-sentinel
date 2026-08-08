@@ -6,10 +6,9 @@ import { useAuthStore } from '../../../../auth/application/service/useAuthStore'
 interface PageHeaderProps {
   title: string;
   description?: string;
-  actionElement?: React.ReactNode;
 }
 
-export const PageHeader: React.FC<PageHeaderProps> = ({ title, description, actionElement }) => {
+export const PageHeader: React.FC<PageHeaderProps> = ({ title, description }) => {
   const navigate = useNavigate();
   const { username, role, logout } = useAuthStore();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -51,11 +50,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, description, acti
       </div>
 
       <div className="flex items-center space-x-6">
-        {actionElement && (
-          <div className="pr-6 border-r border-gray-200 dark:border-gray-700">
-            {actionElement}
-          </div>
-        )}
+
 
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 shrink-0 bg-gradient-to-br from-indigo-500 to-indigo-700 rounded-full flex items-center justify-center font-bold text-white shadow-md border border-indigo-400/20">

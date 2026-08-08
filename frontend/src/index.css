@@ -58,3 +58,10 @@
 body {
   @apply bg-slate-900 text-slate-50 antialiased;
 }
+
+/* Ensure all buttons have the pointer cursor by default, unless disabled */
+@layer base {
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}

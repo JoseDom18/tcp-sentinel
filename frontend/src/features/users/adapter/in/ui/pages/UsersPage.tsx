@@ -82,15 +82,11 @@ export const UsersPage: React.FC = () => {
     <Page 
       title="Gestión de Usuarios" 
       description="Administra los accesos y roles del sistema."
-      actionElement={
-        <button
-          onClick={() => setIsCreateModalOpen(true)}
-          className="flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg shadow-lg shadow-indigo-500/30 transition-all active:scale-95"
-        >
-          <FiPlus className="mr-2" size={20} />
-          Nuevo Usuario
-        </button>
-      }
+      action={{
+        icon: <FiPlus />,
+        label: "Nuevo Usuario",
+        onClick: () => setIsCreateModalOpen(true)
+      }}
     >
       {error ? (
         <div className="p-4 bg-red-50 dark:bg-red-900/30 text-red-600 rounded-xl">{error}</div>

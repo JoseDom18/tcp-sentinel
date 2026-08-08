@@ -37,7 +37,7 @@ export const AuxiliaryModal: React.FC<AuxiliaryModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     if (!fullName.trim()) {
       setError('El nombre completo es obligatorio.');
@@ -119,14 +119,14 @@ export const AuxiliaryModal: React.FC<AuxiliaryModalProps> = ({
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="px-5 py-2.5 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors mr-3"
+            className="px-5 py-2.5 text-sm font-medium cursor-pointer text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors mr-3"
           >
             Cancelar
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-5 py-2.5 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 rounded-lg transition-colors shadow-lg shadow-indigo-500/30"
+            className="px-5 py-2.5 text-sm font-medium text-white cursor-pointer bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 rounded-lg transition-colors shadow-lg shadow-indigo-500/30"
           >
             {isSubmitting ? 'Guardando...' : 'Guardar'}
           </button>

@@ -105,15 +105,11 @@ export const AuxiliariesPage: React.FC = () => {
     <Page
       title="Auxiliares"
       description="Gestión de módulos auxiliares."
-      actionElement={
-        <button
-          onClick={handleOpenCreateModal}
-          className="flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg shadow-lg shadow-indigo-500/30 transition-all active:scale-95"
-        >
-          <FiPlus className="mr-2" size={20} />
-          Nuevo Auxiliar
-        </button>
-      }
+      action={{
+        icon: <FiPlus />,
+        label: "Nuevo Auxiliar",
+        onClick: handleOpenCreateModal
+      }}
     >
       {error && (
         <div className="mb-4 bg-red-50 border-l-4 border-red-500 p-4 text-red-700 rounded-md shadow-sm">
