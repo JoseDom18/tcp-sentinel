@@ -12,6 +12,9 @@ import org.springframework.web.context.request.WebRequest;
 import com.hefesto.tcpsentinel.users.domain.exceptions.UserAlreadyExistsException;
 import com.hefesto.tcpsentinel.auxiliary.domain.exceptions.AuxiliaryAlreadyExistsException;
 import com.hefesto.tcpsentinel.auxiliary.domain.exceptions.AuxiliaryNotFoundException;
+import com.hefesto.tcpsentinel.plcmanagement.domain.exceptions.PlcAlreadyExistsException;
+import com.hefesto.tcpsentinel.plcmanagement.domain.exceptions.PlcInUseException;
+import com.hefesto.tcpsentinel.plcmanagement.domain.exceptions.PlcNotFoundException;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -89,6 +92,42 @@ public class GlobalExceptionHandler {
                 request.getDescription(false).replace("uri=", "")
         );
         return new ResponseEntity<>(response, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(PlcAlreadyExistsException.class)
+    public ResponseEntity<StandardErrorResponse> handlePlcAlreadyExistsException(PlcAlreadyExistsException ex, WebRequest request) {
+        log.warn("PLC already exists: {}", ex.getMessage());
+        StandardErrorResponse response = new StandardErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Conflict",
+                ex.getMessage(),
+                request.getDescription(false).replace("uri=", "")
+        );
+        return new ResponseEntity<>(response, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(PlcInUseException.class)
+    public ResponseEntity<StandardErrorResponse> handlePlcInUseException(PlcInUseException ex, WebRequest request) {
+        log.warn("PLC in use: {}", ex.getMessage());
+        StandardErrorResponse response = new StandardErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Conflict",
+                ex.getMessage(),
+                request.getDescription(false).replace("uri=", "")
+        );
+        return new ResponseEntity<>(response, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(PlcNotFoundException.class)
+    public ResponseEntity<StandardErrorResponse> handlePlcNotFoundException(PlcNotFoundException ex, WebRequest request) {
+        log.warn("PLC not found: {}", ex.getMessage());
+        StandardErrorResponse response = new StandardErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                "Not Found",
+                ex.getMessage(),
+                request.getDescription(false).replace("uri=", "")
+        );
+        return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(AuxiliaryNotFoundException.class)

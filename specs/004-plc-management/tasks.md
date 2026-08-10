@@ -18,7 +18,7 @@
 
 **Purpose**: Project initialization and database schema
 
-- [ ] T001 Create Liquibase migration script for PLC tables in `backend/src/main/resources/db/changelog/changesets/003-plc-schema.sql`
+- [x] T001 Create Liquibase migration script for PLC tables in `backend/src/main/resources/db/changelog/changesets/003-plc-schema.sql`
 
 ---
 
@@ -28,11 +28,11 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T002 [P] Create `DataType` enum in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/domain/DataType.java`
-- [ ] T003 Create `Plc` and `RegisterMapping` entities (Pure Domain) in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/domain/Plc.java` and `RegisterMapping.java`
-- [ ] T004 [P] Create `PlcJpaEntity` and `RegisterMappingJpaEntity` in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/adapter/out/persistence/PlcJpaEntity.java`
-- [ ] T005 [P] Create Spring Data repository interfaces in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/adapter/out/persistence/PlcRepository.java`
-- [ ] T006 [P] Create segregated Out Ports (`SavePlcPort`, `LoadPlcPort`, `DeletePlcPort`, `ListPlcsPort`, `UpdatePlcPort`) in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/application/port/out/` and implement them in `PlcPersistenceAdapter.java`
+- [x] T002 [P] Create `DataType` enum in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/domain/DataType.java`
+- [x] T003 Create `Plc` and `RegisterMapping` entities (Pure Domain) in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/domain/Plc.java` and `RegisterMapping.java`
+- [x] T004 [P] Create `PlcJpaEntity` and `RegisterMappingJpaEntity` in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/adapter/out/persistence/PlcJpaEntity.java`
+- [x] T005 [P] Create Spring Data repository interfaces in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/adapter/out/persistence/PlcRepository.java`
+- [x] T006 [P] Create segregated Out Ports (`SavePlcPort`, `LoadPlcPort`, `DeletePlcPort`, `ListPlcsPort`, `UpdatePlcPort`) in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/application/port/out/` and implement them in `PlcPersistenceAdapter.java`
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -46,13 +46,13 @@
 
 ### Implementation for User Story 1
 
-- [ ] T007 [P] [US1] Create `RegisterPlcUseCase` interface and `RegisterPlcCommand` in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/application/port/in/RegisterPlcUseCase.java`
-- [ ] T008 [US1] Implement `RegisterPlcService` ensuring validation of `totalExpectedRegisters` in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/application/service/RegisterPlcService.java`
-- [ ] T009 [P] [US1] Create REST controller for `POST /api/plcs` in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/adapter/in/web/RegisterPlcController.java`
-- [ ] T010 [P] [US1] Define frontend domain types (`Plc`, `RegisterMapping`) in `frontend/src/features/plc-management/domain/types.ts`
-- [ ] T011 [P] [US1] Create API client interface and implementation for POST in `frontend/src/features/plc-management/adapter/out/RegisterPlcApiClient.ts`
-- [ ] T012 [US1] Create frontend application service in `frontend/src/features/plc-management/application/service/PlcService.ts`
-- [ ] T013 [US1] Build React component `PlcFormModal` reusing global modal components. It must dynamically render a table/grid with exactly `totalExpectedRegisters` rows. Si el usuario selecciona tipo `BOOLEAN` para una fila, esa fila debe expandirse (acordeón o sub-tabla) mostrando 16 sub-campos (bits 0 al 15) para permitir mapear alarmas/estados específicos por bit. Located in `frontend/src/features/plc-management/adapter/in/components/PlcFormModal.tsx`
+- [x] T007 [P] [US1] Create `RegisterPlcUseCase` interface and `RegisterPlcCommand` in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/application/port/in/RegisterPlcUseCase.java`
+- [x] T008 [US1] Implement `RegisterPlcService` ensuring validation of `totalExpectedRegisters` in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/application/service/RegisterPlcService.java`
+- [x] T009 [P] [US1] Create REST controller for `POST /api/plcs` in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/adapter/in/web/RegisterPlcController.java`
+- [x] T010 [P] [US1] Define frontend domain types (`Plc`, `RegisterMapping`) in `frontend/src/features/plc-management/domain/types.ts`
+- [x] T011 [P] [US1] Create API client interface and implementation for POST in `frontend/src/features/plc-management/adapter/out/RegisterPlcApiClient.ts`
+- [x] T012 [US1] Create frontend application service in `frontend/src/features/plc-management/application/service/PlcService.ts`
+- [x] T013 [US1] Build React component `PlcFormModal` reusing global modal components. It must dynamically render a table/grid with exactly `totalExpectedRegisters` rows. Si el usuario selecciona tipo `BOOLEAN` para una fila, esa fila debe expandirse (acordeón o sub-tabla) mostrando 16 sub-campos (bits 0 al 15) para permitir mapear alarmas/estados específicos por bit. Located in `frontend/src/features/plc-management/adapter/in/components/PlcFormModal.tsx`
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently.
 
@@ -66,14 +66,14 @@
 
 ### Implementation for User Story 2
 
-- [ ] T014 [P] [US2] Create In Ports for Update, Delete, Get, and List in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/application/port/in/`
-- [ ] T015 [US2] Implement segregated services (`UpdatePlcService`, `DeletePlcService`, `GetPlcService`, `ListPlcsService`) in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/application/service/`
-- [ ] T016 [P] [US2] Create segregated REST controllers (`UpdatePlcController`, `DeletePlcController`, `GetPlcController`, `ListPlcsController`) in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/adapter/in/web/`
-- [ ] T017 [P] [US2] Create segregated frontend API clients (`UpdatePlcApiClient`, `DeletePlcApiClient`, `GetPlcApiClient`, `ListPlcsApiClient`) in `frontend/src/features/plc-management/adapter/out/`
-- [ ] T018 [US2] Create segregated frontend services for Read/Update/Delete in `frontend/src/features/plc-management/application/service/`
-- [ ] T019 [US2] Build `PlcTable` component reusing global table components and standard action buttons (Edit/Delete). Located in `frontend/src/features/plc-management/adapter/in/components/PlcTable.tsx`
-- [ ] T020 [US2] Create `PlcListPage` integrating the `PlcTable` and a page action button (FAB) that opens the `PlcFormModal` (from US1, now also supporting Edit mode). Located in `frontend/src/features/plc-management/adapter/in/pages/PlcListPage.tsx`
-- [ ] T021 [US2] Register route for `/admin/plcs` to `PlcListPage` in `frontend/src/App.tsx`
+- [x] T014 [P] [US2] Create In Ports for Update, Delete, Get, and List in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/application/port/in/`
+- [x] T015 [US2] Implement segregated services (`UpdatePlcService`, `DeletePlcService`, `GetPlcService`, `ListPlcsService`) in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/application/service/`
+- [x] T016 [P] [US2] Create segregated REST controllers (`UpdatePlcController`, `DeletePlcController`, `GetPlcController`, `ListPlcsController`) in `backend/src/main/java/com/turing/tcpsentinel/plcmanagement/adapter/in/web/`
+- [x] T017 [P] [US2] Create segregated frontend API clients (`UpdatePlcApiClient`, `DeletePlcApiClient`, `GetPlcApiClient`, `ListPlcsApiClient`) in `frontend/src/features/plc-management/adapter/out/`
+- [x] T018 [US2] Create segregated frontend services for Read/Update/Delete in `frontend/src/features/plc-management/application/service/`
+- [x] T019 [US2] Build `PlcTable` component reusing global table components and standard action buttons (Edit/Delete). Located in `frontend/src/features/plc-management/adapter/in/components/PlcTable.tsx`
+- [x] T020 [US2] Create `PlcListPage` integrating the `PlcTable` and a page action button (FAB) that opens the `PlcFormModal` (from US1, now also supporting Edit mode). Located in `frontend/src/features/plc-management/adapter/in/pages/PlcListPage.tsx`
+- [x] T021 [US2] Register route for `/admin/plcs` to `PlcListPage` in `frontend/src/App.tsx`
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently.
 
