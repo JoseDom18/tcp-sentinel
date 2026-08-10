@@ -43,6 +43,7 @@ public class UpdatePlcCommand {
 
     @Getter
     public static class MappingCommand {
+        private final UUID id;
         private final String name;
         private final int registerNumber;
         private final DataType dataType;
@@ -50,7 +51,7 @@ public class UpdatePlcCommand {
         private final String description;
 
         @Builder
-        public MappingCommand(String name, int registerNumber, DataType dataType, Integer bitNumber, String description) {
+        public MappingCommand(UUID id, String name, int registerNumber, DataType dataType, Integer bitNumber, String description) {
             if (name == null || name.trim().isEmpty()) {
                 throw new IllegalArgumentException("mapping name must not be blank");
             }
@@ -60,6 +61,7 @@ public class UpdatePlcCommand {
             if (dataType == null) {
                 throw new IllegalArgumentException("dataType must not be null");
             }
+            this.id = id;
             this.name = name;
             this.registerNumber = registerNumber;
             this.dataType = dataType;
@@ -68,3 +70,4 @@ public class UpdatePlcCommand {
         }
     }
 }
+

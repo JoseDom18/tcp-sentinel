@@ -37,6 +37,7 @@ public class UpdatePlcController {
                 .totalExpectedRegisters(request.totalExpectedRegisters())
                 .mappings(request.mappings() != null ? request.mappings().stream().map(mappingReq ->
                         UpdatePlcCommand.MappingCommand.builder()
+                                .id(mappingReq.id())
                                 .name(mappingReq.name())
                                 .registerNumber(mappingReq.registerNumber())
                                 .dataType(mappingReq.dataType())
@@ -59,12 +60,14 @@ public class UpdatePlcController {
     ) {}
 
     public record MappingRequest(
+            UUID id,
             String name,
             int registerNumber,
             DataType dataType,
             Integer bitNumber,
             String description
     ) {}
+
 
     public record UpdatePlcResponse(
             UUID id,

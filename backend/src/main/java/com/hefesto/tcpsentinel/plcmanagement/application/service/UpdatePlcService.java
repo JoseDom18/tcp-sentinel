@@ -37,6 +37,7 @@ class UpdatePlcService implements UpdatePlcUseCase {
                 command.getTotalExpectedRegisters(),
                 command.getMappings() != null ? command.getMappings().stream().map(cmd ->
                         RegisterMapping.create(
+                                cmd.getId(),
                                 cmd.getName(),
                                 cmd.getRegisterNumber(),
                                 cmd.getDataType(),
@@ -45,6 +46,7 @@ class UpdatePlcService implements UpdatePlcUseCase {
                         )
                 ).collect(Collectors.toList()) : null
         );
+
 
         existingPlc.validateMappings();
 

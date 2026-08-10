@@ -16,11 +16,16 @@ public class RegisterMapping {
     private Integer bitNumber;
     private String description;
 
+    public static RegisterMapping create(UUID id, String name, int registerNumber, DataType dataType, Integer bitNumber, String description) {
+        return new RegisterMapping(id != null ? id : UUID.randomUUID(), name, registerNumber, dataType, bitNumber, description);
+    }
+
     public static RegisterMapping create(String name, int registerNumber, DataType dataType, Integer bitNumber, String description) {
-        return new RegisterMapping(UUID.randomUUID(), name, registerNumber, dataType, bitNumber, description);
+        return create(null, name, registerNumber, dataType, bitNumber, description);
     }
     
     public static RegisterMapping reconstitute(UUID id, String name, int registerNumber, DataType dataType, Integer bitNumber, String description) {
         return new RegisterMapping(id, name, registerNumber, dataType, bitNumber, description);
     }
 }
+
