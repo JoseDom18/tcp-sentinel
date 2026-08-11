@@ -1,0 +1,361 @@
+openapi: 3.0.3
+info:
+  title: Test Configuration Management API
+  description: Administrative REST API for managing test definitions, assigned PLCs, and ordered checkpoints.
+  version: 1.0.0
+paths:
+  /api/v1/test-definitions:
+    post:
+      summary: Create a new test definition
+      operationId: createTestDefinition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTestDefinitionRequest'
+      responses:
+        '201':
+          description: Test definition created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestDefinitionResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+
+    get:
+      summary: List test definitions with search, filter, and pagination
+      operationId: getTestDefinitions
+      parameters:
+        - name: search
+          in: query
+          description: Filter by test name or description
+          required: false
+          schema:
+            type: string
+        - name: plcId
+          in: query
+          description: Filter by assigned PLC ID
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          description: Filter by status (DRAFT, ACTIVE, ARCHIVED)
+          required: false
+          schema:
+            type: string
+            enum: [DRAFT, ACTIVE, ARCHIVED]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Paginated list of test definitions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestDefinitionPageResponse'
+
+  /api/v1/test-definitions/{id}:
+    get:
+      summary: Get test definition by ID
+      operationId: getTestDefinitionById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Test definition details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestDefinitionDetailResponse'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+
+    put:
+      summary: Update an existing test definition (creates new version if previously executed)
+      operationId: updateTestDefinition
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTestDefinitionRequest'
+      responses:
+        '200':
+          description: Test definition updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestDefinitionDetailResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+
+    delete:
+      summary: Delete or archive a test definition
+      operationId: deleteTestDefinition
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Test definition permanently deleted (no execution history) or archived (has execution history)
+        '404':
+          $ref: '#/components/responses/404NotFound'
+
+  /api/v1/test-definitions/{id}/reorder:
+    put:
+      summary: Reorder checkpoints of a test definition
+      operationId: reorderTestCheckpoints
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderCheckpointsRequest'
+      responses:
+        '200':
+          description: Checkpoints reordered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestDefinitionDetailResponse'
+
+components:
+  schemas:
+    CreateTestDefinitionRequest:
+      type: object
+      required:
+        - name
+        - assignedPlcIds
+        - checkpoints
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+        assignedPlcIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        checkpoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/CheckpointRequest'
+
+    UpdateTestDefinitionRequest:
+      type: object
+      required:
+        - name
+        - assignedPlcIds
+        - checkpoints
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+        assignedPlcIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        checkpoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/CheckpointRequest'
+
+    CheckpointRequest:
+      type: object
+      required:
+        - prompt
+        - sequenceOrder
+        - isPlcRequired
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Optional existing checkpoint ID when updating
+        prompt:
+          type: string
+          maxLength: 300
+        sequenceOrder:
+          type: integer
+          minimum: 1
+        isPlcRequired:
+          type: boolean
+        mappedPlcId:
+          type: string
+          format: uuid
+          nullable: true
+        mappedPlcVariableId:
+          type: string
+          format: uuid
+          nullable: true
+
+    ReorderCheckpointsRequest:
+      type: object
+      required:
+        - checkpointOrders
+      properties:
+        checkpointOrders:
+          type: array
+          items:
+            type: object
+            required:
+              - checkpointId
+              - newSequenceOrder
+            properties:
+              checkpointId:
+                type: string
+                format: uuid
+              newSequenceOrder:
+                type: integer
+                minimum: 1
+
+    TestDefinitionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        version:
+          type: integer
+        status:
+          type: string
+        checkpointCount:
+          type: integer
+        assignedPlcIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        createdAt:
+          type: string
+          format: date-time
+
+    TestDefinitionDetailResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        version:
+          type: integer
+        status:
+          type: string
+        assignedPlcIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        checkpoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/CheckpointResponse'
+        hasExecutionHistory:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CheckpointResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        prompt:
+          type: string
+        sequenceOrder:
+          type: integer
+        isPlcRequired:
+          type: boolean
+        mappedPlcId:
+          type: string
+          format: uuid
+          nullable: true
+        mappedPlcVariableId:
+          type: string
+          format: uuid
+          nullable: true
+
+    TestDefinitionPageResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/TestDefinitionResponse'
+        totalElements:
+          type: integer
+        totalPages:
+          type: integer
+        number:
+          type: integer
+        size:
+          type: integer
+
+  responses:
+    400BadRequest:
+      description: Invalid payload syntax or domain validation error
+    401Unauthorized:
+      description: Authentication required
+    403Forbidden:
+      description: Requires Administrator privileges
+    404NotFound:
+      description: Resource not found
