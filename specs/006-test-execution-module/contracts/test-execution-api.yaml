@@ -1,0 +1,367 @@
+openapi: 3.0.3
+info:
+  title: TCP Sentinel II - Test Execution & Evaluation Standards API
+  version: 1.0.0
+  description: API endpoints for Test Execution session management, PLC polling, inline auxiliary selection, soft delete archiving, checkpoint evaluation standards, and PDF-export-ready summary data.
+
+paths:
+  /api/v1/test-executions:
+    get:
+      summary: List test executions
+      parameters:
+        - name: includeArchived
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: List of test executions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TestExecutionSummaryResponse'
+    post:
+      summary: Start a new test execution session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartTestExecutionRequest'
+      responses:
+        '201':
+          description: Test execution session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestExecutionDetailResponse'
+
+  /api/v1/test-executions/{id}:
+    get:
+      summary: Get test execution details by ID (PDF-ready structure)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Detailed test execution with full checkpoint readings and summary statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestExecutionDetailResponse'
+    delete:
+      summary: Soft-delete (archive) a test execution
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Execution soft-deleted (archived) successfully
+
+  /api/v1/test-executions/{id}/checkpoints/{checkpointId}:
+    post:
+      summary: Record checkpoint execution result
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: checkpointId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecordCheckpointResultRequest'
+      responses:
+        '200':
+          description: Checkpoint result saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckpointResultResponse'
+
+  /api/v1/test-executions/{id}/complete:
+    post:
+      summary: Complete test execution session (Calculates passed/failed metrics)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Test execution completed, metrics computed, and snapshot persisted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestExecutionDetailResponse'
+
+  /api/v1/test-executions/plc/test-connection:
+    post:
+      summary: Test connectivity for PLCs associated with a test definition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                testDefinitionId:
+                  type: string
+                  format: uuid
+              required: [testDefinitionId]
+      responses:
+        '200':
+          description: Connection test results per PLC
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlcConnectionStatusResponse'
+
+  /api/v1/test-executions/plc/read-variable:
+    post:
+      summary: Read PLC register variable for an active checkpoint
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReadPlcVariableRequest'
+      responses:
+        '200':
+          description: Read result with standard evaluation match flag
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadPlcVariableResponse'
+
+components:
+  schemas:
+    StartTestExecutionRequest:
+      type: object
+      required: [testDefinitionId, auxiliaryIds]
+      properties:
+        testDefinitionId:
+          type: string
+          format: uuid
+        auxiliaryIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+
+    RecordCheckpointResultRequest:
+      type: object
+      required: [status, sequenceOrder]
+      properties:
+        sequenceOrder:
+          type: integer
+        status:
+          type: string
+          enum: [PASSED, FAILED, SKIPPED]
+        userComment:
+          type: string
+        measuredValue:
+          type: string
+        retryCount:
+          type: integer
+          default: 0
+
+    ReadPlcVariableRequest:
+      type: object
+      required: [plcId, variableAddress, standardType]
+      properties:
+        plcId:
+          type: string
+          format: uuid
+        variableAddress:
+          type: string
+        standardType:
+          type: string
+          enum: [STATE, GREATER_THAN, LESS_THAN, EQUAL, GREATER_OR_EQUAL, LESS_OR_EQUAL, BETWEEN]
+        targetValue1:
+          type: string
+        targetValue2:
+          type: string
+
+    ReadPlcVariableResponse:
+      type: object
+      properties:
+        measuredValue:
+          type: string
+        isMatched:
+          type: boolean
+        timestamp:
+          type: string
+          format: date-time
+
+    PlcConnectionStatusResponse:
+      type: object
+      properties:
+        plcId:
+          type: string
+          format: uuid
+        plcName:
+          type: string
+        connected:
+          type: boolean
+        ipAddress:
+          type: string
+
+    TestExecutionSummaryResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        testDefinitionId:
+          type: string
+          format: uuid
+        testDefinitionVersion:
+          type: integer
+        status:
+          type: string
+        overallResult:
+          type: string
+          enum: [PASSED, FAILED]
+        executionDate:
+          type: string
+          format: date-time
+        operatorName:
+          type: string
+        totalCheckpoints:
+          type: integer
+        passedCount:
+          type: integer
+        failedCount:
+          type: integer
+        skippedCount:
+          type: integer
+        executionDurationSeconds:
+          type: integer
+        isArchived:
+          type: boolean
+
+    TestExecutionDetailResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        testDefinitionId:
+          type: string
+          format: uuid
+        testDefinitionVersion:
+          type: integer
+        status:
+          type: string
+        overallResult:
+          type: string
+          enum: [PASSED, FAILED]
+        executionDate:
+          type: string
+          format: date-time
+        operatorId:
+          type: string
+          format: uuid
+        operatorName:
+          type: string
+        totalCheckpoints:
+          type: integer
+        passedCount:
+          type: integer
+        failedCount:
+          type: integer
+        skippedCount:
+          type: integer
+        executionDurationSeconds:
+          type: integer
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+        auxiliaries:
+          type: array
+          items:
+            type: object
+            properties:
+              auxiliaryId:
+                type: string
+                format: uuid
+              auxiliaryName:
+                type: string
+        checkpointResults:
+          type: array
+          items:
+            $ref: '#/components/schemas/CheckpointResultResponse'
+        configSnapshot:
+          type: object
+        isArchived:
+          type: boolean
+
+    CheckpointResultResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        sequenceOrder:
+          type: integer
+        checkpointId:
+          type: string
+          format: uuid
+        checkpointPrompt:
+          type: string
+        isPlcRequired:
+          type: boolean
+        mappedPlcId:
+          type: string
+          format: uuid
+        plcName:
+          type: string
+        variableAddress:
+          type: string
+        resultStatus:
+          type: string
+          enum: [PASSED, FAILED, SKIPPED]
+        userComment:
+          type: string
+        measuredValue:
+          type: string
+        targetStandardType:
+          type: string
+        targetValue1:
+          type: string
+        targetValue2:
+          type: string
+        readTimestamp:
+          type: string
+          format: date-time
+        retryCount:
+          type: integer
