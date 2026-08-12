@@ -1,5 +1,5 @@
 import type { MenuItem } from './MenuItem';
-import { FiHome, FiUsers, FiSettings, FiActivity, FiUserPlus, FiServer } from 'react-icons/fi';
+import { FiHome, FiUsers, FiSettings, FiActivity, FiUserPlus, FiServer, FiCheckSquare } from 'react-icons/fi';
 
 export const menuItems: MenuItem[] = [
   {
@@ -35,6 +35,13 @@ export const menuItems: MenuItem[] = [
     title: 'Gestión PLC',
     path: '/admin/plcs',
     icon: FiServer,
+    rolesAllowed: ['ADMINISTRADOR'],
+  },
+  {
+    id: 'test-config',
+    title: 'Config. de Test',
+    path: '/admin/test-config',
+    icon: FiCheckSquare,
     rolesAllowed: ['ADMINISTRADOR'],
   },
   {

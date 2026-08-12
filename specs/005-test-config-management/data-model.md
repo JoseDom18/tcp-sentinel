@@ -102,7 +102,7 @@ stateDiagram-v2
 ## Liquibase ChangeSet Schema (`.sql`)
 
 ```sql
--- Liquibase ChangeSet: 005_create_test_config_tables.sql
+-- Liquibase ChangeSet: 004_create_test_config_tables.sql
 -- Author: hefesto
 -- Description: Create tables for Test Configuration Management module
 

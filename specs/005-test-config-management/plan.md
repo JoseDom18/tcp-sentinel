@@ -80,7 +80,10 @@ backend/src/main/java/com/hefesto/tcpsentinel/
 │   │   ├── port/out/
 │   │   │   └── CheckPlcTestAssociationPort.java   # Outbound port to check if PLC is assigned to test definitions
 │   │   └── service/
-│   │       └── DeletePlcService.java              # Updated to verify PLC test association before deletion
+│   │       └── DeletePlcService.java              # Verifies PLC test association before deletion
+│   └── adapter/out/testconfig/
+│       ├── CheckPlcTestAssociationAdapter.java    # Outbound adapter calling CheckPlcAssignedToTestQuery
+│       └── PlcTestConfigAdapterConfig.java
 ├── testconfigmanagement/
 │   ├── domain/
 │   │   ├── TestDefinition.java
@@ -98,20 +101,23 @@ backend/src/main/java/com/hefesto/tcpsentinel/
 │   │   │   │   ├── DeleteTestDefinitionUseCase.java
 │   │   │   │   ├── GetTestDefinitionsQuery.java
 │   │   │   │   ├── GetTestDefinitionByIdQuery.java
-│   │   │   │   └── ReorderCheckpointsUseCase.java
+│   │   │   │   ├── ReorderCheckpointsUseCase.java
+│   │   │   │   └── CheckPlcAssignedToTestQuery.java # Query use case for PLC association check
 │   │   │   └── out/
 │   │   │       ├── LoadTestDefinitionPort.java
 │   │   │       ├── SaveTestDefinitionPort.java
 │   │   │       ├── DeleteTestDefinitionPort.java
 │   │   │       ├── UpdateTestDefinitionStatePort.java
-│   │   │       └── CheckTestExecutionHistoryPort.java
+│   │   │       ├── CheckTestExecutionHistoryPort.java
+│   │   │       └── CheckPlcAssignedToTestPort.java # Outbound port in testconfigmanagement
 │   │   └── service/
 │   │       ├── CreateTestDefinitionService.java
 │   │       ├── UpdateTestDefinitionService.java
 │   │       ├── DeleteTestDefinitionService.java
 │   │       ├── GetTestDefinitionsService.java
 │   │       ├── GetTestDefinitionByIdService.java
-│   │       └── ReorderCheckpointsService.java
+│   │       ├── ReorderCheckpointsService.java
+│   │       └── CheckPlcAssignedToTestService.java # Query service implementation
 │   └── adapter/
 │       ├── in/web/
 │       │   ├── CreateTestDefinitionController.java
@@ -120,6 +126,9 @@ backend/src/main/java/com/hefesto/tcpsentinel/
 │       │   ├── GetTestDefinitionsController.java
 │       │   ├── GetTestDefinitionByIdController.java
 │       │   └── ReorderTestCheckpointsController.java
+│       ├── out/plcmanagement/
+│       │   ├── PlcAdapter.java                   # Outbound adapter implementing LoadPlcPort via GetPlcUseCase
+│       │   └── PlcAdapterConfig.java
 │       └── out/persistence/
 │           ├── TestDefinitionJpaEntity.java
 │           ├── TestCheckpointJpaEntity.java
@@ -142,10 +151,26 @@ frontend/src/
 │       ├── application/
 │       │   ├── port/
 │       │   │   ├── in/
-│       │   │   │   └── TestConfigUseCase.ts
+│       │   │   │   ├── GetTestDefinitionsUseCase.ts
+│       │   │   │   ├── GetTestDefinitionByIdUseCase.ts
+│       │   │   │   ├── CreateTestDefinitionUseCase.ts
+│       │   │   │   ├── UpdateTestDefinitionUseCase.ts
+│       │   │   │   ├── DeleteTestDefinitionUseCase.ts
+│       │   │   │   └── ReorderCheckpointsUseCase.ts
 │       │   │   └── out/
-│       │   │       └── TestConfigRepositoryPort.ts
+│       │   │       ├── GetTestDefinitionsApiPort.ts
+│       │   │       ├── GetTestDefinitionByIdApiPort.ts
+│       │   │       ├── CreateTestDefinitionApiPort.ts
+│       │   │       ├── UpdateTestDefinitionApiPort.ts
+│       │   │       ├── DeleteTestDefinitionApiPort.ts
+│       │   │       └── ReorderCheckpointsApiPort.ts
 │       │   └── service/
+│       │       ├── GetTestDefinitionsService.ts
+│       │       ├── GetTestDefinitionByIdService.ts
+│       │       ├── CreateTestDefinitionService.ts
+│       │       ├── UpdateTestDefinitionService.ts
+│       │       ├── DeleteTestDefinitionService.ts
+│       │       ├── ReorderCheckpointsService.ts
 │       │       └── useTestConfigManagement.ts
 │       └── adapter/
 │           ├── in/
@@ -157,7 +182,12 @@ frontend/src/
 │           │       ├── CheckpointList.tsx
 │           │       └── CheckpointItem.tsx
 │           └── out/api/
-│               └── testConfigApiClient.ts
+│               ├── GetTestDefinitionsApiClient.ts
+│               ├── GetTestDefinitionByIdApiClient.ts
+│               ├── CreateTestDefinitionApiClient.ts
+│               ├── UpdateTestDefinitionApiClient.ts
+│               ├── DeleteTestDefinitionApiClient.ts
+│               └── ReorderCheckpointsApiClient.ts
 ```
 
 **Structure Decision**: Hexagonal Architecture per feature aligned with Constitution mandates. 

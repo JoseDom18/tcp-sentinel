@@ -9,6 +9,7 @@ import { UsersPage } from './features/users/adapter/in/ui/pages/UsersPage';
 import { SetupAccountForm } from './features/users/adapter/in/ui/components/SetupAccountForm';
 import { AuxiliariesPage } from './features/auxiliary/adapter/in/ui/pages/AuxiliariesPage';
 import { PlcListPage } from './features/plc-management/adapter/in/pages/PlcListPage';
+import { TestConfigListPage } from './features/test-config-management/adapter/in/pages/TestConfigListPage';
 
 function App() {
   const role = useAuthStore((state) => state.role);
@@ -24,6 +25,7 @@ function App() {
             <Route path="users" element={role === 'ADMINISTRADOR' ? <UsersPage /> : <div className="p-8 rounded-2xl bg-red-900/50 backdrop-blur-md border border-red-500/50 text-white"><h2>Acceso Denegado</h2><p>No tienes permisos para ver este módulo.</p></div>} />
             <Route path="auxiliaries" element={<AuxiliariesPage />} />
             <Route path="admin/plcs" element={role === 'ADMINISTRADOR' ? <PlcListPage /> : <div className="p-8 rounded-2xl bg-red-900/50 backdrop-blur-md border border-red-500/50 text-white"><h2>Acceso Denegado</h2><p>No tienes permisos para ver este módulo.</p></div>} />
+            <Route path="admin/test-config" element={role === 'ADMINISTRADOR' ? <TestConfigListPage /> : <div className="p-8 rounded-2xl bg-red-900/50 backdrop-blur-md border border-red-500/50 text-white"><h2>Acceso Denegado</h2><p>No tienes permisos para ver este módulo.</p></div>} />
           </Route>
         </Routes>
       </BrowserRouter>

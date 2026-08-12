@@ -1,3 +1,21 @@
+# IDEs
 .idea
-node_modules
+.vscode
+*.swp
+*.tmp
+
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# Node / React
+node_modules/
+dist/
+build/
 .vite
+*.log
+.env*
+.env.local

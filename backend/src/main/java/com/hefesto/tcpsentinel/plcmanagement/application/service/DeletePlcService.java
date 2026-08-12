@@ -1,7 +1,9 @@
 package com.hefesto.tcpsentinel.plcmanagement.application.service;
 
 import com.hefesto.tcpsentinel.plcmanagement.application.port.in.DeletePlcUseCase;
+import com.hefesto.tcpsentinel.plcmanagement.application.port.out.CheckPlcTestAssociationPort;
 import com.hefesto.tcpsentinel.plcmanagement.application.port.out.DeletePlcPort;
+import com.hefesto.tcpsentinel.plcmanagement.domain.exceptions.PlcInUseException;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
@@ -11,12 +13,13 @@ import java.util.UUID;
 class DeletePlcService implements DeletePlcUseCase {
 
     private final DeletePlcPort deletePlcPort;
+    private final CheckPlcTestAssociationPort checkPlcTestAssociationPort;
 
     @Override
     public void deletePlc(UUID id) {
-        // Business logic to check if it's used in a test configuration would go here
-        // For now we just call the persistence layer, SQL ON DELETE CASCADE handles mappings
-        // Application layer checks can be added when Test Configuration module is implemented.
+        if (checkPlcTestAssociationPort != null && checkPlcTestAssociationPort.isPlcAssignedToTest(id)) {
+            throw new PlcInUseException("Cannot delete PLC with ID " + id + " because it is currently assigned to one or more test definitions.");
+        }
         deletePlcPort.deletePlc(id);
     }
 }

@@ -7,6 +7,7 @@ import com.hefesto.tcpsentinel.plcmanagement.application.port.out.SavePlcPort;
 import com.hefesto.tcpsentinel.plcmanagement.application.port.out.UpdatePlcPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import com.hefesto.tcpsentinel.plcmanagement.application.port.out.CheckPlcTestAssociationPort;
 
 @Configuration
 class PlcManagementServiceConfig {
@@ -27,8 +28,8 @@ class PlcManagementServiceConfig {
     }
 
     @Bean
-    DeletePlcService deletePlcService(DeletePlcPort deletePlcPort) {
-        return new DeletePlcService(deletePlcPort);
+    DeletePlcService deletePlcService(DeletePlcPort deletePlcPort, CheckPlcTestAssociationPort checkPlcTestAssociationPort) {
+        return new DeletePlcService(deletePlcPort, checkPlcTestAssociationPort);
     }
 
     @Bean

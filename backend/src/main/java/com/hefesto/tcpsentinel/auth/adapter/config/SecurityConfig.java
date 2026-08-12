@@ -32,6 +32,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/login", "/api/auth/logout").permitAll()
                 .requestMatchers("/api/users/claim").permitAll()
                 .requestMatchers("/api/users/**").hasRole("ADMINISTRADOR")
+                .requestMatchers("/api/plcs/**").hasRole("ADMINISTRADOR")
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
