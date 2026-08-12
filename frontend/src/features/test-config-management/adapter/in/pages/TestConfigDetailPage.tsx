@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { TestDefinition } from '../../../domain/types';
 import type { Plc } from '../../../../plc-management/domain/types';
-import { getTestDefinitionByIdService } from '../../../application/service/GetTestDefinitionByIdService';
+import { useTestConfigManagement } from '../hooks/useTestConfigManagement';
 import { FiArrowLeft, FiCpu, FiCheckCircle, FiClock, FiArchive } from 'react-icons/fi';
 
 interface TestConfigDetailPageProps {
@@ -15,26 +15,20 @@ export const TestConfigDetailPage: React.FC<TestConfigDetailPageProps> = ({
   availablePlcs,
   onBack
 }) => {
+  const { getTestDetails, loading, error } = useTestConfigManagement();
   const [test, setTest] = useState<TestDefinition | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadDetail() {
-      setLoading(true);
-      setError(null);
       try {
-        const data = await getTestDefinitionByIdService.execute(testId);
+        const data = await getTestDetails(testId);
         setTest(data);
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : 'Error al cargar los detalles del test.';
-        setError(msg);
-      } finally {
-        setLoading(false);
+      } catch (err) {
+        console.error('Error al cargar detalle del test:', err);
       }
     }
     loadDetail();
-  }, [testId]);
+  }, [testId, getTestDetails]);
 
   if (loading) {
     return (

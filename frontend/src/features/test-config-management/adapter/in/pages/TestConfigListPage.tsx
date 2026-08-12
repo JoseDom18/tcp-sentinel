@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import type { TestDefinition, CreateTestDefinitionDto, UpdateTestDefinitionDto } from '../../../domain/types';
 import type { Plc } from '../../../../plc-management/domain/types';
-import { useTestConfigManagement } from '../../../application/service/useTestConfigManagement';
+import { useTestConfigManagement } from '../hooks/useTestConfigManagement';
 import { listPlcsApiClient } from '../../../../plc-management/adapter/out/ListPlcsApiClient';
 import { Page } from '../../../../layout/adapter/in/ui/Page';
 import { DataTable, type ColumnDef } from '../../../../common/adapter/in/ui/DataTable';

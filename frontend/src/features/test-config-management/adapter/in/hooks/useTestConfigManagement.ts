@@ -1,11 +1,11 @@
 import { useState, useCallback } from 'react';
-import { getTestDefinitionsService } from './GetTestDefinitionsService';
-import { getTestDefinitionByIdService } from './GetTestDefinitionByIdService';
-import { createTestDefinitionService } from './CreateTestDefinitionService';
-import { updateTestDefinitionService } from './UpdateTestDefinitionService';
-import { deleteTestDefinitionService } from './DeleteTestDefinitionService';
-import { reorderCheckpointsService } from './ReorderCheckpointsService';
-import type { TestDefinition, CreateTestDefinitionDto, UpdateTestDefinitionDto, ReorderCheckpointsDto } from '../../domain/types';
+import { getTestDefinitionsService } from '../../../application/service/GetTestDefinitionsService';
+import { getTestDefinitionByIdService } from '../../../application/service/GetTestDefinitionByIdService';
+import { createTestDefinitionService } from '../../../application/service/CreateTestDefinitionService';
+import { updateTestDefinitionService } from '../../../application/service/UpdateTestDefinitionService';
+import { deleteTestDefinitionService } from '../../../application/service/DeleteTestDefinitionService';
+import { reorderCheckpointsService } from '../../../application/service/ReorderCheckpointsService';
+import type { TestDefinition, CreateTestDefinitionDto, UpdateTestDefinitionDto, ReorderCheckpointsDto } from '../../../domain/types';
 
 export function useTestConfigManagement() {
   const [tests, setTests] = useState<TestDefinition[]>([]);
