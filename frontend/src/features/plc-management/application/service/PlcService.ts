@@ -1,21 +1,20 @@
 import type { Plc } from '../../domain/types';
+import type { CreatePlcUseCase } from '../port/in/CreatePlcUseCase';
+import type { RegisterPlcApiPort } from '../port/out/RegisterPlcApiPort';
 import { registerPlcApiClient } from '../../adapter/out/RegisterPlcApiClient';
-import type { RegisterPlcApiClient } from '../../adapter/out/RegisterPlcApiClient';
 
-export class PlcService {
-  private readonly apiClient: RegisterPlcApiClient;
+export class PlcService implements CreatePlcUseCase {
+  private readonly apiPort: RegisterPlcApiPort;
 
-  constructor(apiClient: RegisterPlcApiClient = registerPlcApiClient) {
-    this.apiClient = apiClient;
+  constructor(apiPort: RegisterPlcApiPort = registerPlcApiClient) {
+    this.apiPort = apiPort;
   }
 
   async createPlc(plc: Plc): Promise<Plc> {
-    // We could add business validations here before sending
     if (plc.totalExpectedRegisters <= 0) {
       throw new Error('Total expected registers must be greater than 0');
     }
-    
-    return this.apiClient.registerPlc(plc);
+    return this.apiPort.registerPlc(plc);
   }
 }
 

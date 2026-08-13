@@ -1,20 +1,24 @@
 import { useState, useCallback } from 'react';
 import { getErrorMessage } from '../../../../../shared/api';
 import { getTestDefinitionsService } from '../../../application/service/GetTestDefinitionsService';
-
-
 import { getTestDefinitionByIdService } from '../../../application/service/GetTestDefinitionByIdService';
 import { createTestDefinitionService } from '../../../application/service/CreateTestDefinitionService';
 import { updateTestDefinitionService } from '../../../application/service/UpdateTestDefinitionService';
 import { deleteTestDefinitionService } from '../../../application/service/DeleteTestDefinitionService';
 import { reorderCheckpointsService } from '../../../application/service/ReorderCheckpointsService';
+import { listPlcsApiClient } from '../../../../plc-management/adapter/out/ListPlcsApiClient';
 import type { TestDefinition, CreateTestDefinitionDto, UpdateTestDefinitionDto, ReorderCheckpointsDto } from '../../../domain/types';
+import type { Plc } from '../../../../plc-management/domain/types';
 
 export function useTestConfigManagement() {
   const [tests, setTests] = useState<TestDefinition[]>([]);
+  const [availablePlcs, setAvailablePlcs] = useState<Plc[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  /**
+   * Carga la lista de tests configurados, aplicando filtro opcional de búsqueda.
+   */
   const loadTests = useCallback(async (search?: string): Promise<TestDefinition[]> => {
     setLoading(true);
     setError(null);
@@ -31,6 +35,23 @@ export function useTestConfigManagement() {
     }
   }, []);
 
+  /**
+   * Carga la lista de PLCs disponibles para asignación a los tests.
+   */
+  const loadAvailablePlcs = useCallback(async (): Promise<Plc[]> => {
+    try {
+      const plcs = await listPlcsApiClient.listPlcs();
+      setAvailablePlcs(plcs);
+      return plcs;
+    } catch (err: unknown) {
+      console.error('Error al cargar PLCs:', err);
+      return [];
+    }
+  }, []);
+
+  /**
+   * Obtiene la definición completa de un test con sus checkpoints por ID.
+   */
   const getTestDetails = useCallback(async (id: string): Promise<TestDefinition> => {
     setLoading(true);
     setError(null);
@@ -45,6 +66,9 @@ export function useTestConfigManagement() {
     }
   }, []);
 
+  /**
+   * Registra una nueva configuración de test.
+   */
   const createTest = useCallback(async (dto: CreateTestDefinitionDto): Promise<TestDefinition> => {
     setLoading(true);
     setError(null);
@@ -61,6 +85,9 @@ export function useTestConfigManagement() {
     }
   }, []);
 
+  /**
+   * Actualiza una configuración de test existente.
+   */
   const updateTest = useCallback(async (id: string, dto: UpdateTestDefinitionDto): Promise<TestDefinition> => {
     setLoading(true);
     setError(null);
@@ -77,6 +104,9 @@ export function useTestConfigManagement() {
     }
   }, []);
 
+  /**
+   * Elimina una configuración de test.
+   */
   const deleteTest = useCallback(async (id: string): Promise<void> => {
     setLoading(true);
     setError(null);
@@ -92,6 +122,9 @@ export function useTestConfigManagement() {
     }
   }, []);
 
+  /**
+   * Reordena los checkpoints de una configuración de test.
+   */
   const reorderCheckpoints = useCallback(async (testId: string, dto: ReorderCheckpointsDto): Promise<TestDefinition> => {
     setLoading(true);
     setError(null);
@@ -108,6 +141,9 @@ export function useTestConfigManagement() {
     }
   }, []);
 
+  /**
+   * Actualiza el estado (ACTIVE, DRAFT, ARCHIVED) de un test.
+   */
   const updateTestStatus = useCallback(async (id: string, status: string): Promise<TestDefinition> => {
     setLoading(true);
     setError(null);
@@ -123,14 +159,15 @@ export function useTestConfigManagement() {
     } finally {
       setLoading(false);
     }
-
   }, []);
 
   return {
     tests,
+    availablePlcs,
     loading,
     error,
     loadTests,
+    loadAvailablePlcs,
     getTestDetails,
     createTest,
     updateTest,
@@ -139,4 +176,3 @@ export function useTestConfigManagement() {
     updateTestStatus,
   };
 }
-

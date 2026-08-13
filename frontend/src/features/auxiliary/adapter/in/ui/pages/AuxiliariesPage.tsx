@@ -4,17 +4,22 @@ import { AuxiliaryTable } from '../components/AuxiliaryTable';
 import { AuxiliaryModal } from '../components/AuxiliaryModal';
 import { ConfirmModal } from '../../../../../common/adapter/in/ui/ConfirmModal';
 import { Page } from '../../../../../layout/adapter/in/ui/Page';
-import { listAuxiliariesService } from '../../../../application/service/ListAuxiliariesService';
-import { createAuxiliaryService } from '../../../../application/service/CreateAuxiliaryService';
-import { updateAuxiliaryService } from '../../../../application/service/UpdateAuxiliaryService';
-import { deleteAuxiliaryService } from '../../../../application/service/DeleteAuxiliaryService';
+import { useAuxiliaries } from '../hooks/useAuxiliaries';
 import { FiPlus } from 'react-icons/fi';
 
 export const AuxiliariesPage: React.FC = () => {
-  const [auxiliaries, setAuxiliaries] = useState<Auxiliary[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // Custom Hook para orquestación de la feature Auxiliares
+  const {
+    auxiliaries,
+    isLoading,
+    error,
+    fetchAuxiliaries,
+    createAuxiliary,
+    updateAuxiliary,
+    deleteAuxiliary,
+  } = useAuxiliaries();
 
+  // Estados de interfaz y modales
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedAuxiliary, setSelectedAuxiliary] = useState<Auxiliary | undefined>(undefined);
   const [confirmConfig, setConfirmConfig] = useState({
@@ -24,81 +29,91 @@ export const AuxiliariesPage: React.FC = () => {
     onConfirm: () => {},
   });
 
-  const closeConfirm = () => setConfirmConfig({ ...confirmConfig, isOpen: false });
+  const closeConfirm = () => setConfirmConfig((prev) => ({ ...prev, isOpen: false }));
 
-  const loadAuxiliaries = async () => {
-    try {
-      setIsLoading(true);
-      setError(null);
-      const data = await listAuxiliariesService.execute();
-      setAuxiliaries(data);
-    } catch (err: any) {
-      setError(err.message || 'Error al cargar los auxiliares.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
+  // Carga inicial de auxiliares al montar la página
   useEffect(() => {
-    loadAuxiliaries();
-  }, []);
+    fetchAuxiliaries();
+  }, [fetchAuxiliaries]);
 
+  /**
+   * Handler: handleOpenCreateModal
+   * Invocado por: Botón "Nuevo Auxiliar" en el Header de la página
+   * Acción: Limpia la selección y abre el modal <AuxiliaryModal /> para creación
+   */
   const handleOpenCreateModal = () => {
     setSelectedAuxiliary(undefined);
     setIsModalOpen(true);
   };
 
+  /**
+   * Handler: handleOpenEditModal
+   * Invocado por: Componente <AuxiliaryTable /> al hacer clic en editar un registro
+   * Acción: Selecciona el auxiliar y abre el modal <AuxiliaryModal /> en modo edición
+   */
   const handleOpenEditModal = (aux: Auxiliary) => {
     setSelectedAuxiliary(aux);
     setIsModalOpen(true);
   };
 
-  const handleDelete = (aux: Auxiliary) => {
+  /**
+   * Handler: handleSaveAuxiliary
+   * Invocado por: Componente <AuxiliaryModal /> al enviar el formulario
+   * Acción: Ejecuta 'createAuxiliary' o 'updateAuxiliary' a través del hook useAuxiliaries
+   */
+  const handleSaveAuxiliary = async (payload: CreateAuxiliaryPayload | UpdateAuxiliaryPayload) => {
+    if (selectedAuxiliary) {
+      await updateAuxiliary(selectedAuxiliary.id, payload as UpdateAuxiliaryPayload);
+    } else {
+      await createAuxiliary(payload as CreateAuxiliaryPayload);
+    }
+  };
+
+  /**
+   * Handler: handleDeleteAuxiliary
+   * Invocado por: Componente <AuxiliaryTable /> al presionar la acción de eliminar
+   * Acción: Abre diálogo de confirmación y ejecuta 'deleteAuxiliary' a través del hook
+   */
+  const handleDeleteAuxiliary = (aux: Auxiliary) => {
     setConfirmConfig({
       isOpen: true,
       title: 'Eliminar Auxiliar',
       message: `¿Está seguro que desea eliminar a ${aux.fullName}?`,
       onConfirm: async () => {
         try {
-          await deleteAuxiliaryService.execute(aux.id);
-          await loadAuxiliaries();
+          await deleteAuxiliary(aux.id);
           closeConfirm();
-        } catch (err: any) {
-          setError(err.message || 'Error al eliminar el auxiliar.');
+        } catch {
+          // El error es gestionado por el hook useAuxiliaries
           closeConfirm();
         }
-      }
+      },
     });
   };
 
-  const handleReactivate = (aux: Auxiliary) => {
+  /**
+   * Handler: handleReactivateAuxiliary
+   * Invocado por: Componente <AuxiliaryTable /> al presionar la acción de reactivar
+   * Acción: Abre diálogo de confirmación y ejecuta 'updateAuxiliary' reactivando el registro
+   */
+  const handleReactivateAuxiliary = (aux: Auxiliary) => {
     setConfirmConfig({
       isOpen: true,
       title: 'Reactivar Auxiliar',
       message: `¿Está seguro que desea reactivar a ${aux.fullName}?`,
       onConfirm: async () => {
         try {
-          await updateAuxiliaryService.execute(aux.id, {
+          await updateAuxiliary(aux.id, {
             fullName: aux.fullName,
-            isActive: true
+            isActive: true,
           });
-          await loadAuxiliaries();
           closeConfirm();
-        } catch (err: any) {
-          setError(err.message || 'Error al reactivar el auxiliar.');
+        } catch {
+          // El error es gestionado por el hook useAuxiliaries
           closeConfirm();
         }
-      }
+      },
     });
-  };
-
-  const handleSave = async (payload: CreateAuxiliaryPayload | UpdateAuxiliaryPayload) => {
-    if (selectedAuxiliary) {
-      await updateAuxiliaryService.execute(selectedAuxiliary.id, payload as UpdateAuxiliaryPayload);
-    } else {
-      await createAuxiliaryService.execute(payload as CreateAuxiliaryPayload);
-    }
-    await loadAuxiliaries();
   };
 
   return (
@@ -107,8 +122,8 @@ export const AuxiliariesPage: React.FC = () => {
       description="Gestión de módulos auxiliares."
       action={{
         icon: <FiPlus />,
-        label: "Nuevo Auxiliar",
-        onClick: handleOpenCreateModal
+        label: 'Nuevo Auxiliar',
+        onClick: handleOpenCreateModal,
       }}
     >
       {error && (
@@ -117,7 +132,7 @@ export const AuxiliariesPage: React.FC = () => {
         </div>
       )}
 
-      {isLoading ? (
+      {isLoading && auxiliaries.length === 0 ? (
         <div className="flex justify-center items-center h-64">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
         </div>
@@ -126,8 +141,8 @@ export const AuxiliariesPage: React.FC = () => {
           <AuxiliaryTable
             auxiliaries={auxiliaries}
             onEdit={handleOpenEditModal}
-            onDelete={handleDelete}
-            onReactivate={handleReactivate}
+            onDelete={handleDeleteAuxiliary}
+            onReactivate={handleReactivateAuxiliary}
           />
         </div>
       )}
@@ -135,7 +150,7 @@ export const AuxiliariesPage: React.FC = () => {
       <AuxiliaryModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        onSave={handleSave}
+        onSave={handleSaveAuxiliary}
         auxiliary={selectedAuxiliary}
       />
 

@@ -1,11 +1,8 @@
 import { apiClient, getErrorMessage } from '../../../../shared/api';
 import type { Plc } from '../../domain/types';
+import type { UpdatePlcApiPort } from '../../application/port/out/UpdatePlcApiPort';
 
-export interface UpdatePlcApiClient {
-  updatePlc(id: string, plc: Plc): Promise<Plc>;
-}
-
-export class DefaultUpdatePlcApiClient implements UpdatePlcApiClient {
+export class DefaultUpdatePlcApiClient implements UpdatePlcApiPort {
   async updatePlc(id: string, plc: Plc): Promise<Plc> {
     try {
       const response = await apiClient.put<Plc>(`/plcs/${id}`, plc);

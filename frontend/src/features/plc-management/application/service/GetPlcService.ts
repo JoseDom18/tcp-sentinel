@@ -1,16 +1,17 @@
 import type { Plc } from '../../domain/types';
+import type { GetPlcUseCase } from '../port/in/GetPlcUseCase';
+import type { GetPlcApiPort } from '../port/out/GetPlcApiPort';
 import { getPlcApiClient } from '../../adapter/out/GetPlcApiClient';
-import type { GetPlcApiClient } from '../../adapter/out/GetPlcApiClient';
 
-export class GetPlcService {
-  private readonly apiClient: GetPlcApiClient;
+export class GetPlcService implements GetPlcUseCase {
+  private readonly apiPort: GetPlcApiPort;
 
-  constructor(apiClient: GetPlcApiClient = getPlcApiClient) {
-    this.apiClient = apiClient;
+  constructor(apiPort: GetPlcApiPort = getPlcApiClient) {
+    this.apiPort = apiPort;
   }
 
   async getPlc(id: string): Promise<Plc> {
-    return this.apiClient.getPlc(id);
+    return this.apiPort.getPlc(id);
   }
 }
 

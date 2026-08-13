@@ -1,10 +1,11 @@
 import React from 'react';
-import { FiCpu, FiRefreshCw, FiCheckCircle, FiXCircle } from 'react-icons/fi';
-
+import { FiCpu, FiRefreshCw, FiCheckCircle, FiXCircle, FiGlobe } from 'react-icons/fi';
 
 export interface PlcStatusItem {
   plcId: string;
   plcName: string;
+  ipAddress?: string;
+  port?: number;
   connected: boolean;
   testing: boolean;
 }
@@ -33,7 +34,7 @@ export const PlcConnectionIndicator: React.FC<PlcConnectionIndicatorProps> = ({
           type="button"
           onClick={onTestConnections}
           disabled={isTestingAll || plcStatuses.length === 0}
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition-all disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition-all disabled:opacity-50 cursor-pointer"
         >
           <FiRefreshCw className={`w-3.5 h-3.5 ${isTestingAll ? 'animate-spin' : ''}`} />
           {isTestingAll ? 'Probando...' : 'Probar conexión con PLC'}
@@ -51,7 +52,15 @@ export const PlcConnectionIndicator: React.FC<PlcConnectionIndicatorProps> = ({
               key={plc.plcId}
               className="flex items-center justify-between p-3 rounded-lg bg-gray-900/60 border border-gray-700/50"
             >
-              <span className="text-xs font-medium text-gray-200">{plc.plcName}</span>
+              <div className="space-y-1">
+                <span className="text-xs font-bold text-gray-100 block">{plc.plcName}</span>
+                {plc.ipAddress && (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-mono text-indigo-300 bg-gray-800 px-2 py-0.5 rounded border border-gray-700">
+                    <FiGlobe className="w-3 h-3 text-indigo-400" />
+                    {plc.ipAddress}:{plc.port || 502}
+                  </span>
+                )}
+              </div>
               <div className="flex items-center gap-2">
                 {/* Red/Green status light bulb (foco) */}
                 <div className="relative flex items-center justify-center">
@@ -85,7 +94,6 @@ export const PlcConnectionIndicator: React.FC<PlcConnectionIndicatorProps> = ({
             <span className="inline-flex items-center gap-1 text-emerald-400 font-medium">
               <FiCheckCircle className="w-4 h-4" /> Todos los PLCs responden correctamente. Listo para iniciar.
             </span>
-
           ) : (
             <span className="inline-flex items-center gap-1 text-amber-400 font-medium">
               <FiXCircle className="w-4 h-4" /> Debe verificar la conexión de todos los PLCs antes de iniciar el test.

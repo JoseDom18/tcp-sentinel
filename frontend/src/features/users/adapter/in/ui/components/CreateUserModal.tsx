@@ -1,14 +1,20 @@
-import { createUserService } from '../../../../application/service/CreateUserService';
 import React, { useState } from 'react';
 import { BaseModal } from '../../../../../common/adapter/in/ui/BaseModal';
+import type { CreateUserPayload } from '../../../../domain/User';
 
 interface CreateUserModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
+  onSubmit: (dto: CreateUserPayload) => Promise<void>;
 }
 
-export const CreateUserModal: React.FC<CreateUserModalProps> = ({ isOpen, onClose, onSuccess }) => {
+export const CreateUserModal: React.FC<CreateUserModalProps> = ({
+  isOpen,
+  onClose,
+  onSuccess,
+  onSubmit,
+}) => {
   const [userName, setUserName] = useState('');
   const [role, setRole] = useState('OPERADOR');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -22,7 +28,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({ isOpen, onClos
     setIsSubmitting(true);
     setError(null);
     try {
-      await createUserService.execute({ userName, role });
+      await onSubmit({ userName, role });
       setSuccess(true);
       setTimeout(() => {
         onSuccess();
@@ -34,7 +40,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({ isOpen, onClos
       if (err.response?.status === 409) {
         setError('El nombre de usuario ya está en uso.');
       } else {
-        setError('Error al registrar el usuario.');
+        setError(err.message || 'Error al registrar el usuario.');
       }
     } finally {
       setIsSubmitting(false);
@@ -55,7 +61,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({ isOpen, onClos
             {error}
           </div>
         )}
-        
+
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             Nombre de Usuario

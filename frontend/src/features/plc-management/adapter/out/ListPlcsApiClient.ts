@@ -1,11 +1,8 @@
 import { apiClient, getErrorMessage } from '../../../../shared/api';
 import type { Plc } from '../../domain/types';
+import type { ListPlcsApiPort } from '../../application/port/out/ListPlcsApiPort';
 
-export interface ListPlcsApiClient {
-  listPlcs(): Promise<Plc[]>;
-}
-
-export class DefaultListPlcsApiClient implements ListPlcsApiClient {
+export class DefaultListPlcsApiClient implements ListPlcsApiPort {
   async listPlcs(): Promise<Plc[]> {
     try {
       const response = await apiClient.get<Plc[]>('/plcs');

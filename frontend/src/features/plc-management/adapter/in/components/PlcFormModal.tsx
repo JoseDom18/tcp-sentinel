@@ -1,8 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { BaseModal } from '../../../../common/adapter/in/ui/BaseModal';
-import { plcService } from '../../../application/service/PlcService';
-import { updatePlcService } from '../../../application/service/UpdatePlcService';
-import { getPlcService } from '../../../application/service/GetPlcService';
 import type { Plc, RegisterMapping, DataType } from '../../../domain/types';
 import { FiEdit2 } from 'react-icons/fi';
 
@@ -10,6 +7,8 @@ interface PlcFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
+  onSave: (plcData: Plc) => Promise<void>;
+  onFetchDetails?: (id: string) => Promise<Plc | null>;
   plc?: Plc;
 }
 
@@ -19,7 +18,7 @@ interface MappingRowState {
   dataType: DataType;
   name: string;
   description: string;
-  isExpanded: boolean; // For BOOLEAN type expansion
+  isExpanded: boolean;
   bits: {
     [bitNumber: number]: { id?: string; name: string; description: string };
   };
@@ -112,7 +111,14 @@ const buildMappingRowsFromPlc = (totalRegisters: number, mappings: RegisterMappi
   return rows;
 };
 
-export const PlcFormModal: React.FC<PlcFormModalProps> = ({ isOpen, onClose, onSuccess, plc }) => {
+export const PlcFormModal: React.FC<PlcFormModalProps> = ({
+  isOpen,
+  onClose,
+  onSuccess,
+  onSave,
+  onFetchDetails,
+  plc,
+}) => {
   const [name, setName] = useState('');
   const [ipAddress, setIpAddress] = useState('');
   const [port, setPort] = useState<number>(502);
@@ -139,8 +145,8 @@ export const PlcFormModal: React.FC<PlcFormModalProps> = ({ isOpen, onClose, onS
         setTotalExpectedRegisters(plc.totalExpectedRegisters);
         setMappingRows(buildMappingRowsFromPlc(plc.totalExpectedRegisters, plc.mappings));
 
-        if (plc.id) {
-          getPlcService.getPlc(plc.id).then(freshPlc => {
+        if (plc.id && onFetchDetails) {
+          onFetchDetails(plc.id).then(freshPlc => {
             if (isMounted && freshPlc) {
               setName(freshPlc.name);
               setIpAddress(freshPlc.ipAddress);
@@ -165,7 +171,7 @@ export const PlcFormModal: React.FC<PlcFormModalProps> = ({ isOpen, onClose, onS
     return () => {
       isMounted = false;
     };
-  }, [isOpen, plc]);
+  }, [isOpen, plc, onFetchDetails]);
 
   const handleTotalRegistersChange = (newTotal: number) => {
     setTotalExpectedRegisters(newTotal);
@@ -287,11 +293,7 @@ export const PlcFormModal: React.FC<PlcFormModalProps> = ({ isOpen, onClose, onS
         mappings: finalMappings
       };
 
-      if (isEditMode && plc?.id) {
-        await updatePlcService.updatePlc(plc.id, plcData);
-      } else {
-        await plcService.createPlc(plcData);
-      }
+      await onSave(plcData);
 
       setSuccess(true);
       setTimeout(() => {

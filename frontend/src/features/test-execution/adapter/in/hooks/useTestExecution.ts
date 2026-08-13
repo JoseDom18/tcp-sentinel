@@ -6,6 +6,8 @@ import type {
   PlcConnectionStatus,
   ResultStatus,
 } from '../../../domain/types';
+import type { TestDefinition } from '../../../../test-config-management/domain/types';
+import type { Plc } from '../../../../plc-management/domain/types';
 import { evaluateStandard } from '../../../domain/evaluation';
 import { getErrorMessage } from '../../../../../shared/api';
 
@@ -14,43 +16,154 @@ import { recordCheckpointResultService } from '../../../application/service/Reco
 import { completeExecutionSessionService } from '../../../application/service/CompleteExecutionSessionService';
 import { testPlcConnectionsService } from '../../../application/service/TestPlcConnectionsService';
 import { readPlcVariableService } from '../../../application/service/ReadPlcVariableService';
-
+import { getTestDefinitionsService } from '../../../../test-config-management/application/service/GetTestDefinitionsService';
+import { getTestDefinitionByIdService } from '../../../../test-config-management/application/service/GetTestDefinitionByIdService';
+import { listAuxiliariesService } from '../../../../auxiliary/application/service/ListAuxiliariesService';
+import { listPlcsService } from '../../../../plc-management/application/service/ListPlcsService';
 
 export const useTestExecution = () => {
   const [currentExecution, setCurrentExecution] = useState<TestExecution | null>(null);
   const [activeStepIndex, setActiveStepIndex] = useState<number>(0);
   const [plcStatuses, setPlcStatuses] = useState<
-    { plcId: string; plcName: string; connected: boolean; testing: boolean }[]
+    { plcId: string; plcName: string; ipAddress?: string; port?: number; connected: boolean; testing: boolean }[]
   >([]);
   const [isTestingPlcs, setIsTestingPlcs] = useState<boolean>(false);
   const [isPollingPlc, setIsPollingPlc] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  const testPlcConnections = useCallback(async (plcList: { id: string; name: string }[]) => {
-    setIsTestingPlcs(true);
-    const initialStatuses = plcList.map((p) => ({
-      plcId: p.id,
-      plcName: p.name,
-      connected: false,
-      testing: true,
-    }));
-    setPlcStatuses(initialStatuses);
+  // Test selection and Auxiliaries states
+  const [testDefinitions, setTestDefinitions] = useState<TestDefinition[]>([]);
+  const [selectedTestId, setSelectedTestId] = useState<string>('');
+  const [selectedTest, setSelectedTest] = useState<TestDefinition | null>(null);
+  const [auxiliaryOptions, setAuxiliaryOptions] = useState<{ id: string; fullName: string }[]>([]);
+  const [selectedAuxiliaryIds, setSelectedAuxiliaryIds] = useState<string[]>([]);
 
-    const updated = await Promise.all(
-      plcList.map(async (plc) => {
-        try {
-          const res: PlcConnectionStatus = await testPlcConnectionsService.execute(plc.id);
-          return { plcId: plc.id, plcName: plc.name, connected: res.connected, testing: false };
-        } catch {
-          return { plcId: plc.id, plcName: plc.name, connected: false, testing: false };
-        }
-      })
-    );
-    setPlcStatuses(updated);
-    setIsTestingPlcs(false);
+  /**
+   * Carga las definiciones de test activas disponibles.
+   */
+  const loadTestDefinitions = useCallback(async () => {
+    try {
+      const defs = await getTestDefinitionsService.execute();
+      const activeDefs = defs.filter((t) => t.status === 'ACTIVE');
+      setTestDefinitions(activeDefs);
+      return activeDefs;
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Error al cargar las definiciones de test.'));
+      return [];
+    }
   }, []);
 
+  /**
+   * Carga los auxiliares registrados en el sistema.
+   */
+  const loadAuxiliaryOptions = useCallback(async () => {
+    try {
+      const auxList = await listAuxiliariesService.execute();
+      const options = auxList.map((a) => ({ id: a.id, fullName: a.fullName }));
+      setAuxiliaryOptions(options);
+      return options;
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Error al cargar la lista de auxiliares.'));
+      return [];
+    }
+  }, []);
+
+  /**
+   * Prueba la conectividad vía Modbus TCP con la lista de PLCs dada.
+   */
+  const testPlcConnections = useCallback(
+    async (plcList: { id: string; name: string; ipAddress?: string; port?: number }[]) => {
+      setIsTestingPlcs(true);
+      const initialStatuses = plcList.map((p) => ({
+        plcId: p.id,
+        plcName: p.name,
+        ipAddress: p.ipAddress,
+        port: p.port,
+        connected: false,
+        testing: true,
+      }));
+      setPlcStatuses(initialStatuses);
+
+      const updated = await Promise.all(
+        plcList.map(async (plc) => {
+          try {
+            const res: PlcConnectionStatus = await testPlcConnectionsService.execute(plc.id);
+            return {
+              plcId: plc.id,
+              plcName: plc.name,
+              ipAddress: plc.ipAddress,
+              port: plc.port,
+              connected: res.connected,
+              testing: false,
+            };
+          } catch {
+            return {
+              plcId: plc.id,
+              plcName: plc.name,
+              ipAddress: plc.ipAddress,
+              port: plc.port,
+              connected: false,
+              testing: false,
+            };
+          }
+        })
+      );
+      setPlcStatuses(updated);
+      setIsTestingPlcs(false);
+    },
+    []
+  );
+
+  /**
+   * Selecciona una definición de test por ID, carga sus detalles completos, consulta los metadatos de los PLCs y prueba su conexión.
+   */
+  const selectTest = useCallback(
+    async (id: string) => {
+      setSelectedTestId(id);
+      if (!id) {
+        setSelectedTest(null);
+        setPlcStatuses([]);
+        return;
+      }
+      try {
+        const fullTest = await getTestDefinitionByIdService.execute(id);
+        setSelectedTest(fullTest);
+
+        if (fullTest && fullTest.assignedPlcIds && fullTest.assignedPlcIds.length > 0) {
+          // Consultar metadatos completos de los PLCs registrados a través del servicio listPlcsService (ListPlcsUseCase)
+          let allPlcs: Plc[] = [];
+          try {
+            allPlcs = await listPlcsService.listPlcs();
+          } catch {
+            // Si falla la consulta de PLCs, se continúa con valores por defecto
+          }
+
+          const plcList = fullTest.assignedPlcIds.map((pId) => {
+            const matched = allPlcs.find((p) => p.id === pId);
+            return {
+              id: pId,
+              name: matched ? matched.name : `PLC-${pId.substring(0, 5)}`,
+              ipAddress: matched ? matched.ipAddress : undefined,
+              port: matched ? matched.port : undefined,
+            };
+          });
+
+          await testPlcConnections(plcList);
+        } else {
+          setPlcStatuses([]);
+        }
+      } catch {
+        const summaryTest = testDefinitions.find((t) => t.id === id) || null;
+        setSelectedTest(summaryTest);
+      }
+    },
+    [testDefinitions, testPlcConnections]
+  );
+
+  /**
+   * Inicia la sesión de ejecución de un test.
+   */
   const startExecutionSession = useCallback(async (dto: StartExecutionDto) => {
     setIsLoading(true);
     setError(null);
@@ -68,6 +181,9 @@ export const useTestExecution = () => {
     }
   }, []);
 
+  /**
+   * Registra la evaluación de un checkpoint.
+   */
   const recordResult = useCallback(
     async (
       checkpointId: string,
@@ -100,11 +216,14 @@ export const useTestExecution = () => {
     [currentExecution, activeStepIndex]
   );
 
+  /**
+   * Lee la variable de un PLC en tiempo real y evalúa el criterio de aceptación.
+   */
   const readAndEvaluatePlcVariable = useCallback(
     async (plcId: string, variableAddress: string, standardType?: string, val1?: string, val2?: string) => {
       setIsPollingPlc(true);
       const startTime = Date.now();
-      const maxDuration = 10000; // 10 seconds max polling
+      const maxDuration = 10000; // 10 segundos máximo polling
 
       while (Date.now() - startTime < maxDuration) {
         try {
@@ -115,16 +234,19 @@ export const useTestExecution = () => {
             return res.value;
           }
         } catch {
-          // Continue polling until timeout
+          // Polling continuo hasta timeout
         }
         await new Promise((r) => setTimeout(r, 1000));
       }
       setIsPollingPlc(false);
-      return null; // Timed out without matching criteria
+      return null;
     },
     []
   );
 
+  /**
+   * Finaliza la sesión de prueba.
+   */
   const completeExecutionSession = useCallback(async () => {
     if (!currentExecution) return null;
     setIsLoading(true);
@@ -140,6 +262,14 @@ export const useTestExecution = () => {
     }
   }, [currentExecution]);
 
+  /**
+   * Agrega un nuevo auxiliar creado dinámicamente.
+   */
+  const addCreatedAuxiliary = useCallback((newAux: { id: string; fullName: string }) => {
+    setAuxiliaryOptions((prev) => [...prev, newAux]);
+    setSelectedAuxiliaryIds((prev) => [...prev, newAux.id]);
+  }, []);
+
   return {
     currentExecution,
     activeStepIndex,
@@ -149,10 +279,20 @@ export const useTestExecution = () => {
     isPollingPlc,
     isLoading,
     error,
+    testDefinitions,
+    selectedTestId,
+    selectedTest,
+    auxiliaryOptions,
+    selectedAuxiliaryIds,
+    setSelectedAuxiliaryIds,
+    loadTestDefinitions,
+    loadAuxiliaryOptions,
+    selectTest,
     testPlcConnections,
     startExecutionSession,
     recordResult,
     readAndEvaluatePlcVariable,
     completeExecutionSession,
+    addCreatedAuxiliary,
   };
 };

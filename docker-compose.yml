@@ -44,5 +44,13 @@ services:
       - backend
     restart: unless-stopped
 
+  plc-simulator:
+    image: oitc/modbus-server:latest
+    container_name: tcp_sentinel_plc_sim
+    ports:
+      - "5020:5020"
+    restart: unless-stopped
+
 volumes:
   postgres_data:
+

@@ -4,15 +4,23 @@ import { FiPlus } from 'react-icons/fi';
 import { PlcTable } from '../components/PlcTable';
 import { PlcFormModal } from '../components/PlcFormModal';
 import { ConfirmModal } from '../../../../common/adapter/in/ui/ConfirmModal';
-import { listPlcsService } from '../../../application/service/ListPlcsService';
-import { deletePlcService } from '../../../application/service/DeletePlcService';
+import { usePlcManagement } from '../hooks/usePlcManagement';
 import type { Plc } from '../../../domain/types';
 
 export const PlcListPage: React.FC = () => {
-  const [plcs, setPlcs] = useState<Plc[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  
+  // Custom Hook para orquestación de la feature PLC Management
+  const {
+    plcs,
+    isLoading,
+    error,
+    fetchPlcs,
+    getPlcById,
+    createPlc,
+    updatePlc,
+    deletePlc,
+  } = usePlcManagement();
+
+  // Estados de modales e interfaz
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedPlc, setSelectedPlc] = useState<Plc | undefined>(undefined);
   const [confirmConfig, setConfirmConfig] = useState({
@@ -22,61 +30,85 @@ export const PlcListPage: React.FC = () => {
     onConfirm: () => {},
   });
 
-  const closeConfirm = () => setConfirmConfig({ ...confirmConfig, isOpen: false });
-  
+  const closeConfirm = () => setConfirmConfig((prev) => ({ ...prev, isOpen: false }));
+
+  // Carga inicial al montar la página
+  useEffect(() => {
+    fetchPlcs();
+  }, [fetchPlcs]);
+
+  /**
+   * Handler: handleOpenCreateModal
+   * Invocado por: Botón "Nuevo PLC" en la cabecera de la página
+   * Acción: Resetea el PLC seleccionado y abre el modal <PlcFormModal /> para creación
+   */
   const handleOpenCreateModal = () => {
     setSelectedPlc(undefined);
     setIsModalOpen(true);
   };
 
-  const fetchPlcs = async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const data = await listPlcsService.listPlcs();
-      setPlcs(data);
-    } catch (err: any) {
-      setError('Error al cargar la lista de PLCs.');
-    } finally {
-      setIsLoading(false);
+  /**
+   * Handler: handleOpenEditModal
+   * Invocado por: Componente <PlcTable /> al hacer clic en editar un PLC
+   * Acción: Establece el PLC a editar y abre el modal <PlcFormModal />
+   */
+  const handleOpenEditModal = (plcToEdit: Plc) => {
+    setSelectedPlc(plcToEdit);
+    setIsModalOpen(true);
+  };
+
+  /**
+   * Handler: handleSavePlc
+   * Invocado por: Componente <PlcFormModal /> al enviar el formulario
+   * Acción: Ejecuta 'updatePlc' o 'createPlc' a través del hook usePlcManagement
+   */
+  const handleSavePlc = async (plcData: Plc) => {
+    if (plcData.id) {
+      await updatePlc(plcData.id, plcData);
+    } else {
+      await createPlc(plcData);
     }
   };
 
-  useEffect(() => {
-    fetchPlcs();
-  }, []);
+  /**
+   * Handler: handleFetchPlcDetails
+   * Invocado por: Componente <PlcFormModal /> al abrir en modo edición para refrescar detalles
+   * Acción: Ejecuta 'getPlcById' a través del hook usePlcManagement
+   */
+  const handleFetchPlcDetails = async (id: string) => {
+    return await getPlcById(id);
+  };
 
-  const handleDelete = (id: string) => {
+  /**
+   * Handler: handleDeletePlc
+   * Invocado por: Componente <PlcTable /> al hacer clic en eliminar un PLC
+   * Acción: Muestra diálogo de confirmación y ejecuta 'deletePlc' a través del hook
+   */
+  const handleDeletePlc = (id: string) => {
     setConfirmConfig({
       isOpen: true,
       title: 'Eliminar PLC',
       message: '¿Estás seguro de que deseas eliminar este PLC?',
       onConfirm: async () => {
         try {
-          await deletePlcService.deletePlc(id);
-          fetchPlcs();
+          await deletePlc(id);
           closeConfirm();
-        } catch (err: any) {
-          setError(err.message || 'Error al eliminar el PLC.');
+        } catch {
+          // El error es manejado por el hook usePlcManagement
           closeConfirm();
         }
       },
     });
   };
 
-  const handleEdit = (plcToEdit: Plc) => {
-    setSelectedPlc(plcToEdit);
-    setIsModalOpen(true);
-  };
-
   return (
-    <Page 
-      title="Gestión de PLCs" 
+    <Page
+      title="Gestión de PLCs"
       description="Administra los Controladores Lógicos Programables y su mapa de registros."
       action={{
         icon: <FiPlus />,
-        label: "Nuevo PLC",
-        onClick: handleOpenCreateModal
+        label: 'Nuevo PLC',
+        onClick: handleOpenCreateModal,
       }}
     >
       {error && (
@@ -86,27 +118,29 @@ export const PlcListPage: React.FC = () => {
       )}
 
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-        {isLoading ? (
+        {isLoading && plcs.length === 0 ? (
           <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             Cargando PLCs...
           </div>
         ) : (
-          <PlcTable 
-            plcs={plcs} 
-            onEdit={handleEdit} 
-            onDelete={handleDelete} 
+          <PlcTable
+            plcs={plcs}
+            onEdit={handleOpenEditModal}
+            onDelete={handleDeletePlc}
           />
         )}
       </div>
 
-      <PlcFormModal 
+      <PlcFormModal
         isOpen={isModalOpen}
         plc={selectedPlc}
         onClose={() => {
           setIsModalOpen(false);
           setSelectedPlc(undefined);
         }}
-        onSuccess={fetchPlcs}
+        onSuccess={() => setIsModalOpen(false)}
+        onSave={handleSavePlc}
+        onFetchDetails={handleFetchPlcDetails}
       />
 
       <ConfirmModal
@@ -119,4 +153,3 @@ export const PlcListPage: React.FC = () => {
     </Page>
   );
 };
-

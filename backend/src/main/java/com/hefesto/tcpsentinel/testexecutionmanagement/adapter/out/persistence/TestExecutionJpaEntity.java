@@ -13,6 +13,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -65,6 +68,7 @@ public class TestExecutionJpaEntity {
     @Column(name = "execution_duration_seconds")
     private Integer executionDurationSeconds;
 
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "config_snapshot", nullable = false, columnDefinition = "jsonb")
     private String configSnapshot;
 

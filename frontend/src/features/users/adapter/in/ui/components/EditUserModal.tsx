@@ -1,6 +1,5 @@
-import { updateUserService } from '../../../../application/service/UpdateUserService';
 import React, { useState, useEffect } from 'react';
-import type { User } from '../../../../domain/User';
+import type { User, UpdateUserPayload } from '../../../../domain/User';
 import { BaseModal } from '../../../../../common/adapter/in/ui/BaseModal';
 
 interface EditUserModalProps {
@@ -8,9 +7,16 @@ interface EditUserModalProps {
   user: User | null;
   onClose: () => void;
   onSuccess: () => void;
+  onSubmit: (id: string, dto: UpdateUserPayload) => Promise<void>;
 }
 
-export const EditUserModal: React.FC<EditUserModalProps> = ({ isOpen, user, onClose, onSuccess }) => {
+export const EditUserModal: React.FC<EditUserModalProps> = ({
+  isOpen,
+  user,
+  onClose,
+  onSuccess,
+  onSubmit,
+}) => {
   const [name, setName] = useState('');
   const [lastName, setLastName] = useState('');
   const [role, setRole] = useState('OPERADOR');
@@ -37,14 +43,14 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({ isOpen, user, onCl
     setIsSubmitting(true);
     setError(null);
     try {
-      await updateUserService.execute(user.id, { name, lastName, role, isActive });
+      await onSubmit(user.id, { name, lastName, role, isActive });
       setSuccess(true);
       setTimeout(() => {
         onSuccess();
         onClose();
       }, 1500);
-    } catch (err) {
-      setError('Error al actualizar el usuario.');
+    } catch (err: any) {
+      setError(err.message || 'Error al actualizar el usuario.');
     } finally {
       setIsSubmitting(false);
     }
@@ -69,7 +75,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({ isOpen, user, onCl
             {error}
           </div>
         )}
-        
+
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nombre</label>

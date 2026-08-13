@@ -6,6 +6,7 @@ import com.hefesto.tcpsentinel.testconfigmanagement.application.port.out.CheckTe
 import com.hefesto.tcpsentinel.testconfigmanagement.application.port.out.LoadPlcPort;
 import com.hefesto.tcpsentinel.testconfigmanagement.application.port.out.LoadTestDefinitionPort;
 import com.hefesto.tcpsentinel.testconfigmanagement.application.port.out.SaveTestDefinitionPort;
+import com.hefesto.tcpsentinel.testconfigmanagement.domain.EvaluationStandard;
 import com.hefesto.tcpsentinel.testconfigmanagement.domain.TestCheckpoint;
 import com.hefesto.tcpsentinel.testconfigmanagement.domain.TestDefinition;
 import com.hefesto.tcpsentinel.testconfigmanagement.domain.exception.TestConfigNotFoundException;
@@ -50,10 +51,10 @@ public class UpdateTestDefinitionService implements UpdateTestDefinitionUseCase 
         List<TestCheckpoint> newDomainCheckpoints = new ArrayList<>();
         if (command.getCheckpoints() != null) {
             for (UpdateTestDefinitionCommand.CheckpointCommand chkCmd : command.getCheckpoints()) {
-                com.hefesto.tcpsentinel.testconfigmanagement.domain.EvaluationStandard std = null;
+                EvaluationStandard std = null;
                 if (chkCmd.isPlcRequired() && chkCmd.getStandardType() != null) {
-                    std = com.hefesto.tcpsentinel.testconfigmanagement.domain.EvaluationStandard.create(
-                            com.hefesto.tcpsentinel.testconfigmanagement.domain.EvaluationStandard.StandardType.valueOf(chkCmd.getStandardType()),
+                    std = EvaluationStandard.create(
+                            EvaluationStandard.StandardType.valueOf(chkCmd.getStandardType()),
                             chkCmd.getTargetValue1(),
                             chkCmd.getTargetValue2()
                     );

@@ -38,14 +38,17 @@ public class EvaluationStandard {
     }
 
     public boolean evaluate(String measuredValue) {
-        if (standardType == null || measuredValue == null) {
+        if (measuredValue == null) {
             return false;
+        }
+        if (standardType == null) {
+            return true;
         }
         String value = measuredValue.trim();
         try {
             switch (standardType) {
                 case STATE:
-                    return value.equalsIgnoreCase(targetValue1);
+                    return evaluateBooleanState(value, targetValue1);
                 case GREATER_THAN:
                     return Double.parseDouble(value) > Double.parseDouble(targetValue1);
                 case LESS_THAN:
@@ -67,6 +70,28 @@ public class EvaluationStandard {
         } catch (NumberFormatException e) {
             return false;
         }
+    }
+
+    private static boolean evaluateBooleanState(String val, String target) {
+        if (val == null || target == null) return false;
+        Boolean valBool = parseBooleanValue(val);
+        Boolean targetBool = parseBooleanValue(target);
+        if (valBool != null && targetBool != null) {
+            return valBool.equals(targetBool);
+        }
+        return val.equalsIgnoreCase(target.trim());
+    }
+
+    private static Boolean parseBooleanValue(String text) {
+        if (text == null) return null;
+        String s = text.trim().toLowerCase();
+        if (s.equals("true") || s.equals("1") || s.equals("on") || s.equals("verdadero") || s.equals("si") || s.equals("sí")) {
+            return Boolean.TRUE;
+        }
+        if (s.equals("false") || s.equals("0") || s.equals("off") || s.equals("falso") || s.equals("no")) {
+            return Boolean.FALSE;
+        }
+        return null;
     }
 
     private static void validate(StandardType standardType, String targetValue1, String targetValue2) {

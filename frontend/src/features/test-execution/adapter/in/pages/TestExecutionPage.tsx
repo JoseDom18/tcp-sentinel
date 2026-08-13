@@ -6,11 +6,7 @@ import { PreReadingTimerModal } from '../components/PreReadingTimerModal';
 import { CheckpointExecutionCard } from '../components/CheckpointExecutionCard';
 import { InlineAuxiliaryModal } from '../components/InlineAuxiliaryModal';
 import { ExecutionSummaryModal } from '../components/ExecutionSummaryModal';
-import type { TestDefinition } from '../../../../test-config-management/domain/types';
 import { Page } from '../../../../layout/adapter/in/ui/Page';
-import { getTestDefinitionsService } from '../../../../test-config-management/application/service/GetTestDefinitionsService';
-import { getTestDefinitionByIdService } from '../../../../test-config-management/application/service/GetTestDefinitionByIdService';
-import { listAuxiliariesService } from '../../../../auxiliary/application/service/ListAuxiliariesService';
 
 import {
   FiCheckSquare,
@@ -25,7 +21,10 @@ import {
 } from 'react-icons/fi';
 
 export const TestExecutionPage: React.FC = () => {
+  // Store de Autenticación para obtener el operador activo
   const { userId, username, fullName } = useAuthStore();
+
+  // Custom Hook principal para orquestación del Módulo de Ejecución de Test
   const {
     currentExecution,
     activeStepIndex,
@@ -35,28 +34,28 @@ export const TestExecutionPage: React.FC = () => {
     isPollingPlc,
     isLoading,
     error,
-    testPlcConnections,
+    testDefinitions,
+    selectedTestId,
+    selectedTest,
+    auxiliaryOptions,
+    selectedAuxiliaryIds,
+    setSelectedAuxiliaryIds,
+    loadTestDefinitions,
+    loadAuxiliaryOptions,
+    selectTest,
     startExecutionSession,
     recordResult,
     readAndEvaluatePlcVariable,
     completeExecutionSession,
+    addCreatedAuxiliary,
   } = useTestExecution();
 
-  // Test definitions list for selection
-  const [testDefinitions, setTestDefinitions] = useState<TestDefinition[]>([]);
-  const [selectedTestId, setSelectedTestId] = useState<string>('');
-  const [selectedTest, setSelectedTest] = useState<TestDefinition | null>(null);
-
-  // Auxiliaries list
-  const [auxiliaryOptions, setAuxiliaryOptions] = useState<{ id: string; fullName: string }[]>([]);
-  const [selectedAuxiliaryIds, setSelectedAuxiliaryIds] = useState<string[]>([]);
-
-  // Modals state
+  // Estados de modales secundarios
   const [isInlineAuxModalOpen, setIsInlineAuxModalOpen] = useState<boolean>(false);
   const [isTimerModalOpen, setIsTimerModalOpen] = useState<boolean>(false);
   const [isSummaryModalOpen, setIsSummaryModalOpen] = useState<boolean>(false);
 
-  // Auto-filled date & operator (with date, hours, and minutes)
+  // Fecha y hora formateada en tiempo real
   const [currentDateFormatted, setCurrentDateFormatted] = useState<string>(() =>
     new Date().toLocaleString('es-ES', {
       day: '2-digit',
@@ -82,59 +81,39 @@ export const TestExecutionPage: React.FC = () => {
     return () => clearInterval(timer);
   }, []);
 
+  // Carga inicial de datos utilizando las funciones expuestas por el Hook
+  useEffect(() => {
+    loadTestDefinitions();
+    loadAuxiliaryOptions();
+  }, [loadTestDefinitions, loadAuxiliaryOptions]);
+
   const operatorFullName = fullName || username || 'Operador Actual';
 
-
-  useEffect(() => {
-    // Load active test definitions via hexagonal application service
-    getTestDefinitionsService
-      .execute()
-      .then((defs) => setTestDefinitions(defs.filter((t) => t.status === 'ACTIVE')))
-      .catch(() => {});
-
-    // Load registered auxiliaries via hexagonal application service
-    listAuxiliariesService
-      .execute()
-      .then((auxList) =>
-        setAuxiliaryOptions(
-          auxList.map((a) => ({ id: a.id, fullName: a.fullName }))
-        )
-      )
-      .catch(() => {});
-  }, []);
-
-
-
-  const handleSelectTest = async (id: string) => {
-    setSelectedTestId(id);
-    if (!id) {
-      setSelectedTest(null);
-      return;
-    }
-    try {
-      const fullTest = await getTestDefinitionByIdService.execute(id);
-      setSelectedTest(fullTest);
-      if (fullTest && fullTest.assignedPlcIds && fullTest.assignedPlcIds.length > 0) {
-        const plcList = fullTest.assignedPlcIds.map((pId) => ({ id: pId, name: `PLC-${pId.substring(0, 5)}` }));
-        testPlcConnections(plcList);
-      }
-    } catch {
-      const summaryTest = testDefinitions.find((t) => t.id === id) || null;
-      setSelectedTest(summaryTest);
-    }
+  /**
+   * Handler: handleSelectTest
+   * Invocado por: `<select>` de Selección de Test de Prueba
+   * Acción: Ejecuta 'selectTest' a través del hook useTestExecution (obtiene detalles y verifica PLCs)
+   */
+  const handleSelectTest = (id: string) => {
+    selectTest(id);
   };
 
+  /**
+   * Handler: handleTestPlcClick
+   * Invocado por: Componente `<PlcConnectionIndicator />` al hacer clic en re-probar conexiones
+   * Acción: Re-prueba la conectividad Modbus TCP refrescando los metadatos de los PLCs asignados
+   */
   const handleTestPlcClick = () => {
-    if (selectedTest && selectedTest.assignedPlcIds) {
-      const plcList = selectedTest.assignedPlcIds.map((pId) => ({ id: pId, name: `PLC-${pId.substring(0, 5)}` }));
-      testPlcConnections(plcList);
+    if (selectedTest) {
+      selectTest(selectedTest.id);
     }
   };
 
-  const canStartTest =
-    selectedTest !== null &&
-    (plcStatuses.length === 0 || plcStatuses.every((s) => s.connected));
-
+  /**
+   * Handler: handleStartSession
+   * Invocado por: Botón "Iniciar Test de Prueba" en el formulario de configuración inicial
+   * Acción: Ejecuta 'startExecutionSession' (StartExecutionSessionService) creando la sesión en Backend
+   */
   const handleStartSession = async () => {
     if (!selectedTest) return;
     try {
@@ -144,19 +123,27 @@ export const TestExecutionPage: React.FC = () => {
         operatorName: operatorFullName,
         auxiliaryIds: selectedAuxiliaryIds,
       });
-
     } catch {
-      // error handled in hook
+      // Manejado en el hook useTestExecution
     }
   };
 
+  /**
+   * Handler: handleAuxiliaryCreated
+   * Invocado por: Modal `<InlineAuxiliaryModal />` al registrar un nuevo auxiliar dinámicamente
+   * Acción: Ejecuta 'addCreatedAuxiliary' del hook para agregar y seleccionar el nuevo auxiliar
+   */
   const handleAuxiliaryCreated = (newAux: { id: string; fullName: string }) => {
-    setAuxiliaryOptions((prev) => [...prev, newAux]);
-    setSelectedAuxiliaryIds((prev) => [...prev, newAux.id]);
+    addCreatedAuxiliary(newAux);
   };
 
   const currentCheckpoint = currentExecution?.checkpointResults[activeStepIndex];
 
+  /**
+   * Handler: handleRecordResult
+   * Invocado por: Componente `<CheckpointExecutionCard />` al hacer clic en "APROBAR" o "REPROBAR"
+   * Acción: Registra el resultado con 'recordResult' y completa automáticamente si es el último checkpoint
+   */
   const handleRecordResult = async (
     status: 'PASSED' | 'FAILED',
     comment: string,
@@ -166,7 +153,6 @@ export const TestExecutionPage: React.FC = () => {
     if (!currentCheckpoint) return;
     await recordResult(currentCheckpoint.checkpointId, status, comment, measuredVal, retryCount);
 
-    // If this was the last checkpoint, auto complete execution
     if (currentExecution && activeStepIndex === currentExecution.checkpointResults.length - 1) {
       const completed = await completeExecutionSession();
       if (completed) {
@@ -175,6 +161,11 @@ export const TestExecutionPage: React.FC = () => {
     }
   };
 
+  /**
+   * Handler: handleReadPlc
+   * Invocado por: Componente `<CheckpointExecutionCard />` al consultar la lectura de una variable PLC
+   * Acción: Ejecuta 'readAndEvaluatePlcVariable' (ReadPlcVariableService) con polling de hasta 10s
+   */
   const handleReadPlc = async () => {
     if (!currentCheckpoint || !currentCheckpoint.mappedPlcId) return null;
     return await readAndEvaluatePlcVariable(
@@ -186,30 +177,32 @@ export const TestExecutionPage: React.FC = () => {
     );
   };
 
+  const canStartTest =
+    selectedTest !== null &&
+    (plcStatuses.length === 0 || plcStatuses.every((s) => s.connected));
+
   return (
     <Page
       title="Módulo de Ejecución de Test"
       description="Módulo principal para la realización y evaluación de pruebas operativas TCP Sentinel."
       variant="red-fade"
     >
-
-
       {error && (
         <div className="p-4 text-xs font-semibold text-red-400 bg-red-950/60 border border-red-800 rounded-xl">
           {error}
         </div>
       )}
 
-      {/* SETUP PHASE (If no execution active) */}
+      {/* SETUP PHASE (Si no hay ejecución activa) */}
       {!currentExecution ? (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left Column: Form setup */}
+          {/* Columna Izquierda: Formulario de Configuración */}
           <div className="lg:col-span-2 space-y-6 bg-gray-800/80 border border-gray-700 p-6 rounded-2xl shadow-xl">
             <h3 className="text-base font-bold text-white flex items-center gap-2 border-b border-gray-700 pb-3">
               <FiCheckSquare className="w-5 h-5 text-indigo-400" /> Selección y Configuración del Test
             </h3>
 
-            {/* Test select */}
+            {/* Selección de Test */}
             <div>
               <label className="block text-xs font-medium text-gray-300 mb-1">
                 Seleccionar Test a Ejecutar *
@@ -228,7 +221,7 @@ export const TestExecutionPage: React.FC = () => {
               </select>
             </div>
 
-            {/* Auto-filled Date & Operator */}
+            {/* Fecha y Operador Auto-rellenados */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-gray-400 mb-1 flex items-center gap-1">
@@ -254,7 +247,7 @@ export const TestExecutionPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Auxiliaries Select */}
+            {/* Selección de Operadores Auxiliares */}
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-medium text-gray-300 flex items-center gap-1">
@@ -263,7 +256,7 @@ export const TestExecutionPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsInlineAuxModalOpen(true)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition-colors"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer"
                 >
                   <FiUserPlus className="w-3.5 h-3.5" /> Dar de alta nuevo auxiliar
                 </button>
@@ -293,20 +286,20 @@ export const TestExecutionPage: React.FC = () => {
               </div>
             </div>
 
-            {/* PLC Connection status */}
+            {/* Indicadores de Conexión PLC */}
             <PlcConnectionIndicator
               plcStatuses={plcStatuses}
               onTestConnections={handleTestPlcClick}
               isTestingAll={isTestingPlcs}
             />
 
-            {/* Start execution button */}
+            {/* Botón de Inicio */}
             <div className="pt-2">
               <button
                 type="button"
                 onClick={handleStartSession}
                 disabled={!canStartTest || isLoading}
-                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-black text-sm tracking-wider uppercase shadow-xl transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-black text-sm tracking-wider uppercase shadow-xl transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 <FiPlay className="w-5 h-5 fill-current" />
                 {isLoading ? 'Iniciando Prueba...' : 'Iniciar Test de Prueba'}
@@ -314,7 +307,7 @@ export const TestExecutionPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Column: Preview of selected test */}
+          {/* Columna Derecha: Previsualización del Test Seleccionado */}
           <div className="bg-gray-800/80 border border-gray-700 p-6 rounded-2xl shadow-xl space-y-4">
             <h3 className="text-base font-bold text-white flex items-center gap-2 border-b border-gray-700 pb-3">
               <FiEye className="w-5 h-5 text-indigo-400" /> Previsualización del Test
@@ -373,9 +366,9 @@ export const TestExecutionPage: React.FC = () => {
           </div>
         </div>
       ) : (
-        /* STEP-BY-STEP CHECKPOINT EXECUTION WIZARD */
+        /* WIZARD DE EJECUCIÓN PASO A PASO */
         <div className="space-y-6">
-          {/* Progress bar */}
+          {/* Barra de Progreso */}
           <div className="bg-gray-800 border border-gray-700 rounded-2xl p-4 shadow-xl space-y-2">
             <div className="flex justify-between text-xs text-gray-300 font-semibold">
               <span>Progreso de la Ejecución</span>
@@ -395,7 +388,7 @@ export const TestExecutionPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Active Checkpoint Card */}
+          {/* Tarjeta de Checkpoint Activo */}
           {currentCheckpoint && (
             <CheckpointExecutionCard
               checkpoint={currentCheckpoint}
@@ -408,13 +401,13 @@ export const TestExecutionPage: React.FC = () => {
             />
           )}
 
-          {/* Wizard step navigation buttons */}
+          {/* Botones de Navegación del Wizard */}
           <div className="flex justify-between items-center">
             <button
               type="button"
               disabled={activeStepIndex === 0}
               onClick={() => setActiveStepIndex((i) => Math.max(0, i - 1))}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-semibold border border-gray-700 disabled:opacity-40"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-semibold border border-gray-700 disabled:opacity-40 cursor-pointer"
             >
               <FiArrowLeft className="w-4 h-4" /> Checkpoint Anterior
             </button>
@@ -427,7 +420,7 @@ export const TestExecutionPage: React.FC = () => {
                   Math.min(currentExecution.checkpointResults.length - 1, i + 1)
                 )
               }
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-semibold border border-gray-700 disabled:opacity-40"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-semibold border border-gray-700 disabled:opacity-40 cursor-pointer"
             >
               Siguiente Checkpoint <FiArrowRight className="w-4 h-4" />
             </button>
@@ -435,7 +428,7 @@ export const TestExecutionPage: React.FC = () => {
         </div>
       )}
 
-      {/* Modals */}
+      {/* Modales Secundarios */}
       <InlineAuxiliaryModal
         isOpen={isInlineAuxModalOpen}
         onClose={() => setIsInlineAuxModalOpen(false)}
@@ -459,4 +452,3 @@ export const TestExecutionPage: React.FC = () => {
     </Page>
   );
 };
-

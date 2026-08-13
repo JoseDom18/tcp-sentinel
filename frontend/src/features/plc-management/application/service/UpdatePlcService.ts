@@ -1,20 +1,20 @@
 import type { Plc } from '../../domain/types';
+import type { UpdatePlcUseCase } from '../port/in/UpdatePlcUseCase';
+import type { UpdatePlcApiPort } from '../port/out/UpdatePlcApiPort';
 import { updatePlcApiClient } from '../../adapter/out/UpdatePlcApiClient';
-import type { UpdatePlcApiClient } from '../../adapter/out/UpdatePlcApiClient';
 
-export class UpdatePlcService {
-  private readonly apiClient: UpdatePlcApiClient;
+export class UpdatePlcService implements UpdatePlcUseCase {
+  private readonly apiPort: UpdatePlcApiPort;
 
-  constructor(apiClient: UpdatePlcApiClient = updatePlcApiClient) {
-    this.apiClient = apiClient;
+  constructor(apiPort: UpdatePlcApiPort = updatePlcApiClient) {
+    this.apiPort = apiPort;
   }
 
   async updatePlc(id: string, plc: Plc): Promise<Plc> {
     if (plc.totalExpectedRegisters <= 0) {
       throw new Error('Total expected registers must be greater than 0');
     }
-    
-    return this.apiClient.updatePlc(id, plc);
+    return this.apiPort.updatePlc(id, plc);
   }
 }
 

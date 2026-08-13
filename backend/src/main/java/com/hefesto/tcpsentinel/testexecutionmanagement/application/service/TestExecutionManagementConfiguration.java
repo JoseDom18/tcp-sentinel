@@ -7,6 +7,7 @@ import com.hefesto.tcpsentinel.testconfigmanagement.application.port.in.GetTestD
 import com.hefesto.tcpsentinel.testexecutionmanagement.adapter.out.auxiliary.AuxiliaryExecutionAdapter;
 import com.hefesto.tcpsentinel.testexecutionmanagement.adapter.out.persistence.TestExecutionPersistenceAdapter;
 import com.hefesto.tcpsentinel.testexecutionmanagement.adapter.out.persistence.TestExecutionSpringDataRepository;
+import com.hefesto.tcpsentinel.testexecutionmanagement.adapter.out.plcmanagement.ModbusTcpClientHelper;
 import com.hefesto.tcpsentinel.testexecutionmanagement.adapter.out.plcmanagement.PlcExecutionAdapter;
 import com.hefesto.tcpsentinel.testexecutionmanagement.adapter.out.testconfigmanagement.TestConfigExecutionAdapter;
 import com.hefesto.tcpsentinel.testexecutionmanagement.application.port.in.ArchiveTestExecutionUseCase;
@@ -41,8 +42,8 @@ public class TestExecutionManagementConfiguration {
     }
 
     @Bean
-    PlcExecutionAdapter plcExecutionAdapter(GetPlcUseCase getPlcUseCase) {
-        return new PlcExecutionAdapter(getPlcUseCase);
+    PlcExecutionAdapter plcExecutionAdapter(GetPlcUseCase getPlcUseCase, ModbusTcpClientHelper modbusTcpClientHelper) {
+        return new PlcExecutionAdapter(getPlcUseCase, modbusTcpClientHelper);
     }
 
     @Bean
