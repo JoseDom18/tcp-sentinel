@@ -1,3 +1,4 @@
+import { apiClient, getErrorMessage } from '../../../../shared/api';
 import type { Plc } from '../../domain/types';
 
 export interface ListPlcsApiClient {
@@ -5,17 +6,13 @@ export interface ListPlcsApiClient {
 }
 
 export class DefaultListPlcsApiClient implements ListPlcsApiClient {
-  private readonly baseUrl = '/api/plcs';
-
   async listPlcs(): Promise<Plc[]> {
-    const response = await fetch(this.baseUrl);
-
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ message: 'Unknown error' }));
-      throw new Error(error.message || `HTTP error! status: ${response.status}`);
+    try {
+      const response = await apiClient.get<Plc[]>('/plcs');
+      return response.data;
+    } catch (err) {
+      throw new Error(getErrorMessage(err, 'Error al listar los PLCs'));
     }
-
-    return response.json();
   }
 }
 

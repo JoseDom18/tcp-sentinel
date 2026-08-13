@@ -25,6 +25,36 @@ interface MappingRowState {
   };
 }
 
+interface ReservedInfo {
+  reservedByRegister: number;
+  reservedByType: DataType;
+}
+
+const computeReservedRegisters = (rows: MappingRowState[], totalRegisters: number): { [reg: number]: ReservedInfo } => {
+  const reservedMap: { [reg: number]: ReservedInfo } = {};
+  const sorted = [...rows].sort((a, b) => a.registerNumber - b.registerNumber);
+
+  for (let i = 0; i < sorted.length; i++) {
+    const row = sorted[i];
+    const regNum = row.registerNumber;
+    if (regNum >= totalRegisters) continue;
+
+    if (reservedMap[regNum]) continue;
+
+    if (row.dataType === 'INT32' || row.dataType === 'FLOAT32') {
+      const nextReg = regNum + 1;
+      if (nextReg < totalRegisters) {
+        reservedMap[nextReg] = {
+          reservedByRegister: regNum,
+          reservedByType: row.dataType
+        };
+      }
+    }
+  }
+
+  return reservedMap;
+};
+
 const buildMappingRowsFromPlc = (totalRegisters: number, mappings: RegisterMapping[] = []): MappingRowState[] => {
   const rows: MappingRowState[] = [];
   const safeMappings = mappings || [];
@@ -155,6 +185,11 @@ export const PlcFormModal: React.FC<PlcFormModalProps> = ({ isOpen, onClose, onS
           });
         }
       }
+      newRows.forEach(r => {
+        if (r.registerNumber === newTotal - 1 && (r.dataType === 'INT32' || r.dataType === 'FLOAT32')) {
+          r.dataType = 'INT16';
+        }
+      });
       newRows.sort((a, b) => a.registerNumber - b.registerNumber);
       return newRows;
     });
@@ -164,7 +199,17 @@ export const PlcFormModal: React.FC<PlcFormModalProps> = ({ isOpen, onClose, onS
 
   const handleRowChange = (index: number, field: keyof MappingRowState, value: any) => {
     const newRows = [...mappingRows];
-    newRows[index] = { ...newRows[index], [field]: value };
+    const currentRow = newRows[index];
+
+    if (field === 'dataType') {
+      const isLastRegister = currentRow.registerNumber === totalExpectedRegisters - 1;
+      if ((value === 'INT32' || value === 'FLOAT32') && isLastRegister) {
+        setError(`El registro #${currentRow.registerNumber} es el último disponible y no admite tipos de 32 bits (requiere 2 registros).`);
+        return;
+      }
+    }
+
+    newRows[index] = { ...currentRow, [field]: value };
     if (field === 'dataType' && value === 'BOOLEAN') {
       newRows[index].isExpanded = true;
     } else if (field === 'dataType') {
@@ -195,8 +240,17 @@ export const PlcFormModal: React.FC<PlcFormModalProps> = ({ isOpen, onClose, onS
     try {
       const finalMappings: RegisterMapping[] = [];
       const visibleMappingRows = mappingRows.filter(row => row.registerNumber < totalExpectedRegisters);
+      const reservedMap = computeReservedRegisters(visibleMappingRows, totalExpectedRegisters);
 
       for (const row of visibleMappingRows) {
+        if (reservedMap[row.registerNumber]) {
+          continue;
+        }
+
+        if ((row.dataType === 'INT32' || row.dataType === 'FLOAT32') && row.registerNumber === totalExpectedRegisters - 1) {
+          throw new Error(`El registro #${row.registerNumber} no admite un tipo de 32 bits por ser el último registro.`);
+        }
+
         if (row.dataType === 'BOOLEAN') {
           for (let bit = 0; bit < 16; bit++) {
             const bitData = row.bits[bit];
@@ -264,6 +318,7 @@ export const PlcFormModal: React.FC<PlcFormModalProps> = ({ isOpen, onClose, onS
   };
 
   const visibleMappingRows = mappingRows.filter(row => row.registerNumber < totalExpectedRegisters);
+  const reservedMap = computeReservedRegisters(visibleMappingRows, totalExpectedRegisters);
 
   return (
     <BaseModal
@@ -357,95 +412,124 @@ export const PlcFormModal: React.FC<PlcFormModalProps> = ({ isOpen, onClose, onS
           <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">Mapeo de Registros</h3>
 
           <div className="space-y-4">
-            {visibleMappingRows.map((row, index) => (
-              <div key={index} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 bg-white dark:bg-gray-800">
-                <div className="grid grid-cols-12 gap-4 items-center">
-                  <div className="col-span-1 text-center font-semibold text-gray-500 dark:text-gray-400">
-                    #{row.registerNumber}
+            {visibleMappingRows.map((row, index) => {
+              const reservedInfo = reservedMap[row.registerNumber];
+              const isLastRegister = row.registerNumber === totalExpectedRegisters - 1;
+
+              if (reservedInfo) {
+                return (
+                  <div key={index} className="border border-amber-200 dark:border-amber-900/50 rounded-lg p-4 bg-amber-50/50 dark:bg-amber-950/20 opacity-90 transition-all">
+                    <div className="flex items-center justify-between text-sm">
+                      <div className="flex items-center space-x-3">
+                        <span className="font-semibold text-amber-700 dark:text-amber-400 font-mono">
+                          #{row.registerNumber}
+                        </span>
+                        <span className="text-amber-800 dark:text-amber-300 font-medium">
+                          Reservado (Palabra secundaria de 32 bits)
+                        </span>
+                      </div>
+                      <span className="text-xs text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/50 px-3 py-1 rounded-full font-medium border border-amber-200 dark:border-amber-800">
+                        Ocupado por {reservedInfo.reservedByType} en Registro #{reservedInfo.reservedByRegister}
+                      </span>
+                    </div>
                   </div>
-                  <div className="col-span-3">
-                    <select
-                      value={row.dataType}
-                      disabled={isFormDisabled}
-                      onChange={(e) => handleRowChange(index, 'dataType', e.target.value)}
-                      className="w-full px-3 py-1.5 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 dark:text-white outline-none disabled:opacity-60 disabled:cursor-not-allowed"
-                    >
-                      <option value="INT16">INT16</option>
-                      <option value="INT32">INT32</option>
-                      <option value="FLOAT32">FLOAT32</option>
-                      <option value="BOOLEAN">BOOLEAN (16 bits)</option>
-                    </select>
+                );
+              }
+
+              return (
+                <div key={index} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 bg-white dark:bg-gray-800">
+                  <div className="grid grid-cols-12 gap-4 items-center">
+                    <div className="col-span-1 text-center font-semibold text-gray-500 dark:text-gray-400">
+                      #{row.registerNumber}
+                    </div>
+                    <div className="col-span-3">
+                      <select
+                        value={row.dataType}
+                        disabled={isFormDisabled}
+                        onChange={(e) => handleRowChange(index, 'dataType', e.target.value as DataType)}
+                        className="w-full px-3 py-1.5 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 dark:text-white outline-none disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        <option value="INT16">INT16</option>
+                        <option value="INT32" disabled={isLastRegister}>
+                          INT32 {isLastRegister ? '(No cabe)' : ''}
+                        </option>
+                        <option value="FLOAT32" disabled={isLastRegister}>
+                          FLOAT32 {isLastRegister ? '(No cabe)' : ''}
+                        </option>
+                        <option value="BOOLEAN">BOOLEAN (16 bits)</option>
+                      </select>
+                    </div>
+
+                    {row.dataType !== 'BOOLEAN' ? (
+                      <>
+                        <div className="col-span-4">
+                          <input
+                            type="text"
+                            disabled={isFormDisabled}
+                            value={row.name}
+                            onChange={(e) => handleRowChange(index, 'name', e.target.value)}
+                            placeholder="Nombre del registro"
+                            className="w-full px-3 py-1.5 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-sm dark:text-white outline-none disabled:opacity-60 disabled:cursor-not-allowed"
+                          />
+                        </div>
+                        <div className="col-span-4">
+                          <input
+                            type="text"
+                            disabled={isFormDisabled}
+                            value={row.description}
+                            onChange={(e) => handleRowChange(index, 'description', e.target.value)}
+                            placeholder="Descripción (opcional)"
+                            className="w-full px-3 py-1.5 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-sm dark:text-white outline-none disabled:opacity-60 disabled:cursor-not-allowed"
+                          />
+                        </div>
+                      </>
+                    ) : (
+                      <div className="col-span-8 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => handleRowChange(index, 'isExpanded', !row.isExpanded)}
+                          className="text-sm text-indigo-600 dark:text-indigo-400 hover:underline"
+                        >
+                          {row.isExpanded ? 'Ocultar Bits' : 'Configurar Bits'}
+                        </button>
+                      </div>
+                    )}
                   </div>
 
-                  {row.dataType !== 'BOOLEAN' ? (
-                    <>
-                      <div className="col-span-4">
-                        <input
-                          type="text"
-                          disabled={isFormDisabled}
-                          value={row.name}
-                          onChange={(e) => handleRowChange(index, 'name', e.target.value)}
-                          placeholder="Nombre del registro"
-                          className="w-full px-3 py-1.5 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-sm dark:text-white outline-none disabled:opacity-60 disabled:cursor-not-allowed"
-                        />
-                      </div>
-                      <div className="col-span-4">
-                        <input
-                          type="text"
-                          disabled={isFormDisabled}
-                          value={row.description}
-                          onChange={(e) => handleRowChange(index, 'description', e.target.value)}
-                          placeholder="Descripción (opcional)"
-                          className="w-full px-3 py-1.5 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-sm dark:text-white outline-none disabled:opacity-60 disabled:cursor-not-allowed"
-                        />
-                      </div>
-                    </>
-                  ) : (
-                    <div className="col-span-8 flex justify-end">
-                      <button
-                        type="button"
-                        onClick={() => handleRowChange(index, 'isExpanded', !row.isExpanded)}
-                        className="text-sm text-indigo-600 dark:text-indigo-400 hover:underline"
-                      >
-                        {row.isExpanded ? 'Ocultar Bits' : 'Configurar Bits'}
-                      </button>
+                  {row.dataType === 'BOOLEAN' && row.isExpanded && (
+                    <div className="mt-4 pl-8 space-y-2 border-l-2 border-indigo-100 dark:border-indigo-900">
+                      {Array.from({ length: 16 }).map((_, bitIndex) => (
+                        <div key={bitIndex} className="grid grid-cols-12 gap-2 items-center text-sm">
+                          <div className="col-span-2 text-right text-gray-500 dark:text-gray-400 pr-2">
+                            Bit {bitIndex}
+                          </div>
+                          <div className="col-span-5">
+                            <input
+                              type="text"
+                              disabled={isFormDisabled}
+                              value={row.bits[bitIndex]?.name || ''}
+                              onChange={(e) => handleBitChange(index, bitIndex, 'name', e.target.value)}
+                              placeholder="Nombre alarma/estado"
+                              className="w-full px-2 py-1 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded text-sm dark:text-white outline-none disabled:opacity-60 disabled:cursor-not-allowed"
+                            />
+                          </div>
+                          <div className="col-span-5">
+                            <input
+                              type="text"
+                              disabled={isFormDisabled}
+                              value={row.bits[bitIndex]?.description || ''}
+                              onChange={(e) => handleBitChange(index, bitIndex, 'description', e.target.value)}
+                              placeholder="Descripción"
+                              className="w-full px-2 py-1 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded text-sm dark:text-white outline-none disabled:opacity-60 disabled:cursor-not-allowed"
+                            />
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   )}
                 </div>
-
-                {row.dataType === 'BOOLEAN' && row.isExpanded && (
-                  <div className="mt-4 pl-8 space-y-2 border-l-2 border-indigo-100 dark:border-indigo-900">
-                    {Array.from({ length: 16 }).map((_, bitIndex) => (
-                      <div key={bitIndex} className="grid grid-cols-12 gap-2 items-center text-sm">
-                        <div className="col-span-2 text-right text-gray-500 dark:text-gray-400 pr-2">
-                          Bit {bitIndex}
-                        </div>
-                        <div className="col-span-5">
-                          <input
-                            type="text"
-                            disabled={isFormDisabled}
-                            value={row.bits[bitIndex]?.name || ''}
-                            onChange={(e) => handleBitChange(index, bitIndex, 'name', e.target.value)}
-                            placeholder="Nombre alarma/estado"
-                            className="w-full px-2 py-1 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded text-sm dark:text-white outline-none disabled:opacity-60 disabled:cursor-not-allowed"
-                          />
-                        </div>
-                        <div className="col-span-5">
-                          <input
-                            type="text"
-                            disabled={isFormDisabled}
-                            value={row.bits[bitIndex]?.description || ''}
-                            onChange={(e) => handleBitChange(index, bitIndex, 'description', e.target.value)}
-                            placeholder="Descripción"
-                            className="w-full px-2 py-1 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded text-sm dark:text-white outline-none disabled:opacity-60 disabled:cursor-not-allowed"
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 

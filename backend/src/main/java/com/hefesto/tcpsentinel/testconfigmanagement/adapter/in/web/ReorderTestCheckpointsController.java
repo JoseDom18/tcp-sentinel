@@ -20,10 +20,10 @@ import java.util.stream.Collectors;
 
 /**
  * Controller for reordering checkpoints of a TestDefinition.
- * Single endpoint: PUT /api/v1/test-definitions/{id}/checkpoints/reorder
+ * Single endpoint: PUT /api/test-definitions/{id}/checkpoints/reorder
  */
 @RestController
-@RequestMapping("/api/v1/test-definitions")
+@RequestMapping("/api/test-definitions")
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class ReorderTestCheckpointsController {
 

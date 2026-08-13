@@ -5,6 +5,11 @@ import { BaseModal } from '../../../../common/adapter/in/ui/BaseModal';
 import { CheckpointList } from './CheckpointList';
 import { FiPlus, FiAlertCircle, FiCheck, FiEdit2 } from 'react-icons/fi';
 
+import { getErrorMessage } from '../../../../../shared/api';
+import type { StandardType } from '../../../domain/EvaluationStandard';
+import { CheckpointStandardForm } from './CheckpointStandardForm';
+
+
 interface TestConfigFormModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -34,6 +39,9 @@ export const TestConfigFormModal: React.FC<TestConfigFormModalProps> = ({
   const [chkIsPlcRequired, setChkIsPlcRequired] = useState(false);
   const [chkMappedPlcId, setChkMappedPlcId] = useState('');
   const [chkMappedPlcVarId, setChkMappedPlcVarId] = useState('');
+  const [chkStandardType, setChkStandardType] = useState<StandardType>('STATE');
+  const [chkTargetValue1, setChkTargetValue1] = useState('true');
+  const [chkTargetValue2, setChkTargetValue2] = useState('');
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -54,9 +62,13 @@ export const TestConfigFormModal: React.FC<TestConfigFormModalProps> = ({
     setChkIsPlcRequired(false);
     setChkMappedPlcId('');
     setChkMappedPlcVarId('');
+    setChkStandardType('STATE');
+    setChkTargetValue1('true');
+    setChkTargetValue2('');
     setErrorMsg(null);
     setIsEditingUnlocked(false);
   }, [initialData, isOpen]);
+
 
   const handleTogglePlc = (plcId: string) => {
     if (isFormDisabled) return;
@@ -99,6 +111,26 @@ export const TestConfigFormModal: React.FC<TestConfigFormModalProps> = ({
         setErrorMsg('El PLC seleccionado debe estar asignado en la lista de PLCs del test.');
         return;
       }
+      if (chkStandardType === 'STATE') {
+        if (!chkTargetValue1) {
+          setErrorMsg('Seleccione el estado esperado (Verdadero o Falso).');
+          return;
+        }
+      } else if (chkStandardType === 'BETWEEN') {
+        if (!chkTargetValue1 || !chkTargetValue2) {
+          setErrorMsg('Debe especificar tanto el valor mínimo como el máximo para la evaluación en rango.');
+          return;
+        }
+        if (Number(chkTargetValue1) > Number(chkTargetValue2)) {
+          setErrorMsg('El valor mínimo no puede ser mayor que el valor máximo.');
+          return;
+        }
+      } else {
+        if (!chkTargetValue1) {
+          setErrorMsg('Debe ingresar el valor de referencia para la evaluación.');
+          return;
+        }
+      }
     }
 
     const newCheckpoint: TestCheckpoint = {
@@ -106,7 +138,10 @@ export const TestConfigFormModal: React.FC<TestConfigFormModalProps> = ({
       sequenceOrder: checkpoints.length + 1,
       isPlcRequired: chkIsPlcRequired,
       mappedPlcId: chkIsPlcRequired ? chkMappedPlcId : null,
-      mappedPlcVariableId: chkIsPlcRequired ? chkMappedPlcVarId : null
+      mappedPlcVariableId: chkIsPlcRequired ? chkMappedPlcVarId : null,
+      standardType: chkIsPlcRequired ? chkStandardType : null,
+      targetValue1: chkIsPlcRequired ? (chkTargetValue1 || (chkStandardType === 'STATE' ? 'true' : null)) : null,
+      targetValue2: chkIsPlcRequired ? (chkTargetValue2 || null) : null,
     };
 
     setCheckpoints([...checkpoints, newCheckpoint]);
@@ -114,7 +149,11 @@ export const TestConfigFormModal: React.FC<TestConfigFormModalProps> = ({
     setChkIsPlcRequired(false);
     setChkMappedPlcId('');
     setChkMappedPlcVarId('');
+    setChkStandardType('STATE');
+    setChkTargetValue1('true');
+    setChkTargetValue2('');
   };
+
 
   const handleUpdateCheckpoint = (index: number, updated: TestCheckpoint) => {
     if (isFormDisabled) return;
@@ -178,19 +217,24 @@ export const TestConfigFormModal: React.FC<TestConfigFormModalProps> = ({
           sequenceOrder: idx + 1,
           isPlcRequired: c.isPlcRequired,
           mappedPlcId: c.isPlcRequired ? c.mappedPlcId : null,
-          mappedPlcVariableId: c.isPlcRequired ? c.mappedPlcVariableId : null
+          mappedPlcVariableId: c.isPlcRequired ? c.mappedPlcVariableId : null,
+          standardType: c.isPlcRequired ? (c.standardType || 'STATE') : null,
+          targetValue1: c.isPlcRequired ? (c.targetValue1 || 'true') : null,
+          targetValue2: c.isPlcRequired ? (c.targetValue2 || null) : null,
         }))
       };
+
 
       await onSave(dto);
       onClose();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error al guardar la configuración del test.';
+      const msg = getErrorMessage(err, 'Error al guardar la configuración del test.');
       setErrorMsg(msg);
     } finally {
       setIsSubmitting(false);
     }
   };
+
 
   const selectedPlcForDraft = availablePlcs.find((p) => p.id === chkMappedPlcId);
   const assignedPlcObjects = availablePlcs.filter((p) => p.id && assignedPlcIds.includes(p.id));
@@ -322,49 +366,63 @@ export const TestConfigFormModal: React.FC<TestConfigFormModalProps> = ({
             </div>
 
             {chkIsPlcRequired && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
-                <div>
-                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Seleccionar PLC (Filtrado por PLCs Asignados)
-                  </label>
-                  <select
-                    disabled={isFormDisabled}
-                    value={chkMappedPlcId}
-                    onChange={(e) => {
-                      setChkMappedPlcId(e.target.value);
-                      setChkMappedPlcVarId('');
-                    }}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-xs focus:ring-2 focus:ring-indigo-500 outline-none disabled:opacity-60 disabled:cursor-not-allowed"
-                  >
-                    <option value="">-- Seleccionar PLC --</option>
-                    {assignedPlcObjects.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
+              <div className="space-y-3 pt-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Seleccionar PLC (Filtrado por PLCs Asignados)
+                    </label>
+                    <select
+                      disabled={isFormDisabled}
+                      value={chkMappedPlcId}
+                      onChange={(e) => {
+                        setChkMappedPlcId(e.target.value);
+                        setChkMappedPlcVarId('');
+                      }}
+                      className="w-full px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-xs focus:ring-2 focus:ring-indigo-500 outline-none disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                      <option value="">-- Seleccionar PLC --</option>
+                      {assignedPlcObjects.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Seleccionar Variable del PLC
+                    </label>
+                    <select
+                      disabled={isFormDisabled || !chkMappedPlcId}
+                      value={chkMappedPlcVarId}
+                      onChange={(e) => setChkMappedPlcVarId(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-xs focus:ring-2 focus:ring-indigo-500 outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <option value="">-- Seleccionar Variable --</option>
+                      {selectedPlcForDraft?.mappings.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.name} (Reg: #{m.registerNumber}, {m.dataType})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Seleccionar Variable del PLC
-                  </label>
-                  <select
-                    disabled={isFormDisabled || !chkMappedPlcId}
-                    value={chkMappedPlcVarId}
-                    onChange={(e) => setChkMappedPlcVarId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-xs focus:ring-2 focus:ring-indigo-500 outline-none disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <option value="">-- Seleccionar Variable --</option>
-                    {selectedPlcForDraft?.mappings.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.name} (Reg: #{m.registerNumber}, {m.dataType})
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <CheckpointStandardForm
+                  standardType={chkStandardType}
+                  targetValue1={chkTargetValue1}
+                  targetValue2={chkTargetValue2}
+                  onChange={(updates) => {
+                    if (updates.standardType !== undefined) setChkStandardType(updates.standardType);
+                    if (updates.targetValue1 !== undefined) setChkTargetValue1(updates.targetValue1);
+                    if (updates.targetValue2 !== undefined) setChkTargetValue2(updates.targetValue2);
+                  }}
+                />
               </div>
             )}
+
 
             <div className="flex justify-end">
               <button

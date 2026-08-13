@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import type { TestCheckpoint } from '../../../domain/types';
 import type { Plc } from '../../../../plc-management/domain/types';
+import type { StandardType } from '../../../domain/EvaluationStandard';
+import { CheckpointStandardForm } from './CheckpointStandardForm';
 import { FiArrowUp, FiArrowDown, FiTrash2, FiCpu, FiCheckCircle, FiEdit2, FiCheck, FiX } from 'react-icons/fi';
 
 interface CheckpointItemProps {
@@ -31,6 +33,9 @@ export const CheckpointItem: React.FC<CheckpointItemProps> = ({
   const [editIsPlcRequired, setEditIsPlcRequired] = useState(checkpoint.isPlcRequired);
   const [editMappedPlcId, setEditMappedPlcId] = useState(checkpoint.mappedPlcId || '');
   const [editMappedPlcVarId, setEditMappedPlcVarId] = useState(checkpoint.mappedPlcVariableId || '');
+  const [editStandardType, setEditStandardType] = useState<StandardType>(checkpoint.standardType || 'STATE');
+  const [editTargetValue1, setEditTargetValue1] = useState(checkpoint.targetValue1 || '');
+  const [editTargetValue2, setEditTargetValue2] = useState(checkpoint.targetValue2 || '');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -38,7 +43,11 @@ export const CheckpointItem: React.FC<CheckpointItemProps> = ({
     setEditIsPlcRequired(checkpoint.isPlcRequired);
     setEditMappedPlcId(checkpoint.mappedPlcId || '');
     setEditMappedPlcVarId(checkpoint.mappedPlcVariableId || '');
+    setEditStandardType(checkpoint.standardType || 'STATE');
+    setEditTargetValue1(checkpoint.targetValue1 || '');
+    setEditTargetValue2(checkpoint.targetValue2 || '');
   }, [checkpoint]);
+
 
   const selectedPlc = assignedPlcs.find((p) => p.id === checkpoint.mappedPlcId);
   const selectedVariable = selectedPlc?.mappings.find((m) => m.id === checkpoint.mappedPlcVariableId);
@@ -71,17 +80,41 @@ export const CheckpointItem: React.FC<CheckpointItemProps> = ({
         return;
       }
     }
-
     if (onUpdate) {
       onUpdate(index, {
         ...checkpoint,
         prompt: editPrompt.trim(),
         isPlcRequired: editIsPlcRequired,
         mappedPlcId: editIsPlcRequired ? editMappedPlcId : null,
-        mappedPlcVariableId: editIsPlcRequired ? editMappedPlcVarId : null
+        mappedPlcVariableId: editIsPlcRequired ? editMappedPlcVarId : null,
+        standardType: editIsPlcRequired ? editStandardType : null,
+        targetValue1: editIsPlcRequired ? editTargetValue1 : null,
+        targetValue2: editIsPlcRequired ? editTargetValue2 : null,
       });
     }
     setIsEditing(false);
+  };
+
+  const renderStandardSummary = () => {
+    if (!checkpoint.standardType) return null;
+    switch (checkpoint.standardType) {
+      case 'STATE':
+        return checkpoint.targetValue1 === 'false' ? 'Estado: Falso (OFF)' : 'Estado: Verdadero (ON)';
+      case 'EQUAL':
+        return `Igual a ${checkpoint.targetValue1}`;
+      case 'GREATER_THAN':
+        return `> ${checkpoint.targetValue1}`;
+      case 'LESS_THAN':
+        return `< ${checkpoint.targetValue1}`;
+      case 'GREATER_OR_EQUAL':
+        return `>= ${checkpoint.targetValue1}`;
+      case 'LESS_OR_EQUAL':
+        return `<= ${checkpoint.targetValue1}`;
+      case 'BETWEEN':
+        return `Rango [${checkpoint.targetValue1} - ${checkpoint.targetValue2}]`;
+      default:
+        return checkpoint.standardType;
+    }
   };
 
   if (isEditing) {
@@ -132,46 +165,59 @@ export const CheckpointItem: React.FC<CheckpointItemProps> = ({
         </div>
 
         {editIsPlcRequired && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-            <div>
-              <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1">
-                PLC
-              </label>
-              <select
-                value={editMappedPlcId}
-                onChange={(e) => {
-                  setEditMappedPlcId(e.target.value);
-                  setEditMappedPlcVarId('');
-                }}
-                className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-xs outline-none"
-              >
-                <option value="">-- Seleccionar PLC --</option>
-                {assignedPlcs.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              <div>
+                <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1">
+                  PLC
+                </label>
+                <select
+                  value={editMappedPlcId}
+                  onChange={(e) => {
+                    setEditMappedPlcId(e.target.value);
+                    setEditMappedPlcVarId('');
+                  }}
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-xs outline-none"
+                >
+                  <option value="">-- Seleccionar PLC --</option>
+                  {assignedPlcs.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1">
+                  Variable
+                </label>
+                <select
+                  disabled={!editMappedPlcId}
+                  value={editMappedPlcVarId}
+                  onChange={(e) => setEditMappedPlcVarId(e.target.value)}
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-xs outline-none disabled:opacity-50"
+                >
+                  <option value="">-- Seleccionar Variable --</option>
+                  {selectedPlcForEdit?.mappings.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name} (#{m.registerNumber})
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
-            <div>
-              <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1">
-                Variable
-              </label>
-              <select
-                disabled={!editMappedPlcId}
-                value={editMappedPlcVarId}
-                onChange={(e) => setEditMappedPlcVarId(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-xs outline-none disabled:opacity-50"
-              >
-                <option value="">-- Seleccionar Variable --</option>
-                {selectedPlcForEdit?.mappings.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name} (#{m.registerNumber})
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
+
+            <CheckpointStandardForm
+              standardType={editStandardType}
+              targetValue1={editTargetValue1}
+              targetValue2={editTargetValue2}
+              onChange={(updates) => {
+                if (updates.standardType !== undefined) setEditStandardType(updates.standardType);
+                if (updates.targetValue1 !== undefined) setEditTargetValue1(updates.targetValue1);
+                if (updates.targetValue2 !== undefined) setEditTargetValue2(updates.targetValue2);
+              }}
+            />
+          </>
         )}
 
         <div className="flex justify-end items-center gap-2 pt-1">
@@ -204,12 +250,19 @@ export const CheckpointItem: React.FC<CheckpointItemProps> = ({
           <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
             {checkpoint.prompt}
           </p>
-          <div className="flex items-center gap-2 mt-1">
+          <div className="flex flex-wrap items-center gap-2 mt-1">
             {checkpoint.isPlcRequired ? (
-              <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full font-medium bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">
-                <FiCpu className="w-3 h-3" />
-                PLC: {selectedPlc?.name || 'Asignado'} ({selectedVariable?.name || 'Var. consultada'})
-              </span>
+              <>
+                <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full font-medium bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">
+                  <FiCpu className="w-3 h-3" />
+                  PLC: {selectedPlc?.name || 'Asignado'} ({selectedVariable?.name || 'Var. consultada'})
+                </span>
+                {checkpoint.standardType && (
+                  <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full font-medium bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-300">
+                    Estándar: {renderStandardSummary()}
+                  </span>
+                )}
+              </>
             ) : (
               <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full font-medium bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300">
                 <FiCheckCircle className="w-3 h-3" />
@@ -221,6 +274,7 @@ export const CheckpointItem: React.FC<CheckpointItemProps> = ({
       </div>
 
       <div className="flex items-center gap-1 ml-4">
+
         <button
           type="button"
           disabled={disabled || index === 0}

@@ -18,10 +18,10 @@ import java.util.stream.Collectors;
 
 /**
  * Controller for querying all TestDefinitions.
- * Single endpoint: GET /api/v1/test-definitions
+ * Single endpoint: GET /api/test-definitions
  */
 @RestController
-@RequestMapping("/api/v1/test-definitions")
+@RequestMapping("/api/test-definitions")
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class GetTestDefinitionsController {
 

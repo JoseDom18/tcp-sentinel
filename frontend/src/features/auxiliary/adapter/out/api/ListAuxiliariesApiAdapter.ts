@@ -1,15 +1,15 @@
+import { apiClient, getErrorMessage } from "../../../../../shared/api";
 import type { Auxiliary } from "../../../domain/Auxiliary";
 import type { ListAuxiliariesApiPort } from "../../../application/port/out/ListAuxiliariesApiPort";
 
 export class ListAuxiliariesApiAdapter implements ListAuxiliariesApiPort {
   async listAuxiliaries(): Promise<Auxiliary[]> {
-    const response = await fetch("/api/auxiliary");
-    
-    if (!response.ok) {
-      throw new Error(`Failed to list auxiliaries: ${response.statusText}`);
+    try {
+      const response = await apiClient.get<Auxiliary[]>("/auxiliary");
+      return response.data;
+    } catch (err) {
+      throw new Error(getErrorMessage(err, "Failed to list auxiliaries"));
     }
-    
-    return response.json();
   }
 }
 

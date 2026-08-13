@@ -43,6 +43,14 @@ public class CreateTestDefinitionService implements CreateTestDefinitionUseCase 
         List<TestCheckpoint> domainCheckpoints = new ArrayList<>();
         if (command.getCheckpoints() != null) {
             for (CreateTestDefinitionCommand.CheckpointCommand chkCmd : command.getCheckpoints()) {
+                com.hefesto.tcpsentinel.testconfigmanagement.domain.EvaluationStandard std = null;
+                if (chkCmd.isPlcRequired() && chkCmd.getStandardType() != null) {
+                    std = com.hefesto.tcpsentinel.testconfigmanagement.domain.EvaluationStandard.create(
+                            com.hefesto.tcpsentinel.testconfigmanagement.domain.EvaluationStandard.StandardType.valueOf(chkCmd.getStandardType()),
+                            chkCmd.getTargetValue1(),
+                            chkCmd.getTargetValue2()
+                    );
+                }
                 TestCheckpoint domainChk = TestCheckpoint.create(
                         tempDefinitionId,
                         chkCmd.getPrompt(),
@@ -50,11 +58,13 @@ public class CreateTestDefinitionService implements CreateTestDefinitionUseCase 
                         chkCmd.isPlcRequired(),
                         chkCmd.getMappedPlcId(),
                         chkCmd.getMappedPlcVariableId(),
-                        command.getAssignedPlcIds()
+                        command.getAssignedPlcIds(),
+                        std
                 );
                 domainCheckpoints.add(domainChk);
             }
         }
+
 
         TestDefinition testDefinition = TestDefinition.create(
                 command.getName(),

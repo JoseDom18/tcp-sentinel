@@ -54,6 +54,28 @@ export const TestConfigDetailPage: React.FC<TestConfigDetailPageProps> = ({
     );
   }
 
+  const renderStandardSummary = (chk: { standardType?: string | null; targetValue1?: string | null; targetValue2?: string | null }) => {
+    if (!chk.standardType) return null;
+    switch (chk.standardType) {
+      case 'STATE':
+        return chk.targetValue1 === 'false' ? 'Estado: Falso (OFF)' : 'Estado: Verdadero (ON)';
+      case 'EQUAL':
+        return `Igual a ${chk.targetValue1}`;
+      case 'GREATER_THAN':
+        return `> ${chk.targetValue1}`;
+      case 'LESS_THAN':
+        return `< ${chk.targetValue1}`;
+      case 'GREATER_OR_EQUAL':
+        return `>= ${chk.targetValue1}`;
+      case 'LESS_OR_EQUAL':
+        return `<= ${chk.targetValue1}`;
+      case 'BETWEEN':
+        return `Rango [${chk.targetValue1} - ${chk.targetValue2}]`;
+      default:
+        return chk.standardType;
+    }
+  };
+
   const assignedPlcObjects = availablePlcs.filter((p) => p.id && test.assignedPlcIds.includes(p.id));
 
   return (
@@ -147,13 +169,20 @@ export const TestConfigDetailPage: React.FC<TestConfigDetailPageProps> = ({
                     </span>
                     <div>
                       <p className="text-sm font-medium text-gray-900 dark:text-white">{chk.prompt}</p>
-                      <div className="mt-1">
+                      <div className="flex flex-wrap items-center gap-2 mt-1">
                         {chk.isPlcRequired ? (
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 font-medium">
-                            PLC: {plcObj?.name || 'Asignado'} - Var: {varObj?.name || 'Var. consultada'} (Reg #{varObj?.registerNumber ?? 'N/A'})
-                          </span>
+                          <>
+                            <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 font-medium">
+                              PLC: {plcObj?.name || 'Asignado'} - Var: {varObj?.name || 'Var. consultada'} (Reg #{varObj?.registerNumber ?? 'N/A'})
+                            </span>
+                            {chk.standardType && (
+                              <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 font-medium">
+                                Estándar: {renderStandardSummary(chk)}
+                              </span>
+                            )}
+                          </>
                         ) : (
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-medium">
+                          <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-medium">
                             Verificación Manual
                           </span>
                         )}
@@ -169,3 +198,4 @@ export const TestConfigDetailPage: React.FC<TestConfigDetailPageProps> = ({
     </div>
   );
 };
+

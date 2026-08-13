@@ -4,7 +4,7 @@ import type { TestDefinition, CreateTestDefinitionDto } from '../../../domain/ty
 
 export class CreateTestDefinitionApiClient implements CreateTestDefinitionApiPort {
   async createTestDefinition(dto: CreateTestDefinitionDto): Promise<TestDefinition> {
-    const response = await apiClient.post<TestDefinition>('/v1/test-definitions', dto);
+    const response = await apiClient.post<TestDefinition>('/test-definitions', dto);
     return response.data;
   }
 }

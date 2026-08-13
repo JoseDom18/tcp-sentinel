@@ -1,3 +1,4 @@
+import { apiClient, getErrorMessage } from '../../../../shared/api';
 import type { Plc } from '../../domain/types';
 
 export interface UpdatePlcApiClient {
@@ -5,23 +6,13 @@ export interface UpdatePlcApiClient {
 }
 
 export class DefaultUpdatePlcApiClient implements UpdatePlcApiClient {
-  private readonly baseUrl = '/api/plcs';
-
   async updatePlc(id: string, plc: Plc): Promise<Plc> {
-    const response = await fetch(`${this.baseUrl}/${id}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(plc),
-    });
-
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ message: 'Unknown error' }));
-      throw new Error(error.message || `HTTP error! status: ${response.status}`);
+    try {
+      const response = await apiClient.put<Plc>(`/plcs/${id}`, plc);
+      return response.data;
+    } catch (err) {
+      throw new Error(getErrorMessage(err, 'Error al actualizar el PLC'));
     }
-
-    return response.json();
   }
 }
 

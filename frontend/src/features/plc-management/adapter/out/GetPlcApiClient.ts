@@ -1,3 +1,4 @@
+import { apiClient, getErrorMessage } from '../../../../shared/api';
 import type { Plc } from '../../domain/types';
 
 export interface GetPlcApiClient {
@@ -5,17 +6,13 @@ export interface GetPlcApiClient {
 }
 
 export class DefaultGetPlcApiClient implements GetPlcApiClient {
-  private readonly baseUrl = '/api/plcs';
-
   async getPlc(id: string): Promise<Plc> {
-    const response = await fetch(`${this.baseUrl}/${id}`);
-
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ message: 'Unknown error' }));
-      throw new Error(error.message || `HTTP error! status: ${response.status}`);
+    try {
+      const response = await apiClient.get<Plc>(`/plcs/${id}`);
+      return response.data;
+    } catch (err) {
+      throw new Error(getErrorMessage(err, 'Error al obtener el PLC'));
     }
-
-    return response.json();
   }
 }
 

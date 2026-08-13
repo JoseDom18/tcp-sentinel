@@ -74,4 +74,14 @@ class TestConfigManagementServiceConfig {
     ) {
         return new ReorderCheckpointsService(loadTestDefinitionPort, saveTestDefinitionPort);
     }
+
+    @Bean
+    com.hefesto.tcpsentinel.testconfigmanagement.application.port.in.UpdateTestStatusUseCase updateTestStatusUseCase(
+            LoadTestDefinitionPort loadTestDefinitionPort,
+            SaveTestDefinitionPort saveTestDefinitionPort
+    ) {
+        return new UpdateTestStatusService(loadTestDefinitionPort, saveTestDefinitionPort);
+    }
 }
+
+

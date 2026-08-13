@@ -33,6 +33,13 @@ class LoginService implements LoginUseCase {
             throw new DisabledException("Usuario inactivo");
         }
         
-        return new LoginResult(generateTokenPort.generateToken(user), user.getRol().name());
+        return new LoginResult(
+            generateTokenPort.generateToken(user),
+            user.getId(),
+            user.getUserName(),
+            user.getFullName(),
+            user.getRol().name()
+        );
     }
 }
+

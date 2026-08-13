@@ -8,16 +8,19 @@ import { DataTable, type ColumnDef } from '../../../../common/adapter/in/ui/Data
 import { ConfirmModal } from '../../../../common/adapter/in/ui/ConfirmModal';
 import { TestConfigFormModal } from '../components/TestConfigFormModal';
 import { TestConfigDetailPage } from './TestConfigDetailPage';
-import { FiPlus, FiSearch, FiEdit2, FiTrash2, FiEye, FiCheckCircle, FiClock, FiArchive } from 'react-icons/fi';
+import { FiPlus, FiSearch, FiEdit2, FiTrash2, FiEye, FiPower, FiArchive } from 'react-icons/fi';
+
+
 
 export const TestConfigListPage: React.FC = () => {
-  const { tests, loading, error, loadTests, getTestDetails, createTest, updateTest, deleteTest } = useTestConfigManagement();
+  const { tests, loading, error, loadTests, getTestDetails, createTest, updateTest, deleteTest, updateTestStatus } = useTestConfigManagement();
 
   const [search, setSearch] = useState('');
   const [availablePlcs, setAvailablePlcs] = useState<Plc[]>([]);
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [editingTest, setEditingTest] = useState<TestDefinition | null>(null);
   const [deletingTest, setDeletingTest] = useState<TestDefinition | null>(null);
+  const [archivingTest, setArchivingTest] = useState<TestDefinition | null>(null);
   const [viewingTestId, setViewingTestId] = useState<string | null>(null);
 
   const fetchPlcs = useCallback(async () => {
@@ -33,6 +36,13 @@ export const TestConfigListPage: React.FC = () => {
     loadTests(search);
     fetchPlcs();
   }, [loadTests, fetchPlcs, search]);
+
+  const handleToggleStatus = async (test: TestDefinition) => {
+    const nextStatus = test.status === 'ACTIVE' ? 'DRAFT' : 'ACTIVE';
+    await updateTestStatus(test.id, nextStatus);
+    await loadTests(search);
+  };
+
 
   const handleOpenCreateModal = () => {
     setEditingTest(null);
@@ -65,6 +75,15 @@ export const TestConfigListPage: React.FC = () => {
       await loadTests(search);
     }
   };
+
+  const handleConfirmArchive = async () => {
+    if (archivingTest) {
+      await updateTestStatus(archivingTest.id, 'ARCHIVED');
+      setArchivingTest(null);
+      await loadTests(search);
+    }
+  };
+
 
   if (viewingTestId) {
     return (
@@ -121,54 +140,77 @@ export const TestConfigListPage: React.FC = () => {
     {
       header: 'Estado',
       cell: (row) => {
-        switch (row.status) {
-          case 'ACTIVE':
-            return (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300">
-                <FiCheckCircle className="w-3 h-3" /> Activo
-              </span>
-            );
-          case 'DRAFT':
-            return (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">
-                <FiClock className="w-3 h-3" /> Borrador
-              </span>
-            );
-          case 'ARCHIVED':
-            return (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
-                <FiArchive className="w-3 h-3" /> Archivado
-              </span>
-            );
-          default:
-            return <span>{row.status}</span>;
-        }
+        const dotColor =
+          row.status === 'ACTIVE'
+            ? 'bg-emerald-500'
+            : row.status === 'DRAFT'
+            ? 'bg-amber-500'
+            : 'bg-gray-500';
+        const label =
+          row.status === 'ACTIVE'
+            ? 'Activo'
+            : row.status === 'DRAFT'
+            ? 'Borrador'
+            : 'Archivado';
+        return (
+          <div className="flex items-center space-x-2">
+            <div className={`w-2 h-2 rounded-full ${dotColor}`}></div>
+            <span>{label}</span>
+          </div>
+        );
       }
     },
     {
       header: 'Acciones',
       cell: (row) => (
-        <div className="flex items-center gap-2">
+        <div className="flex space-x-2">
+          <button
+            onClick={() => handleToggleStatus(row)}
+            className={`p-1.5 rounded-lg transition-colors ${
+              row.status === 'ACTIVE'
+                ? 'text-emerald-500 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/30'
+                : 'text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30'
+            }`}
+            title={
+              row.status === 'ACTIVE'
+                ? 'Desactivar test (pasar a borrador)'
+                : row.status === 'ARCHIVED'
+                ? 'Reactivar test (pasar a activo)'
+                : 'Activar test'
+            }
+          >
+            <FiPower size={18} />
+          </button>
+          {row.status !== 'ARCHIVED' && (
+            <button
+              onClick={() => setArchivingTest(row)}
+              className="p-1.5 text-gray-500 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/30 rounded-lg transition-colors"
+              title="Archivar test"
+            >
+              <FiArchive size={18} />
+            </button>
+          )}
+
           <button
             onClick={() => setViewingTestId(row.id)}
-            className="p-1.5 rounded-lg text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 dark:text-gray-400 dark:hover:text-indigo-400 dark:hover:bg-indigo-900/30 transition-colors"
+            className="p-1.5 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg transition-colors"
             title="Ver detalles"
           >
-            <FiEye className="w-4 h-4" />
+            <FiEye size={18} />
           </button>
           <button
             onClick={() => handleOpenEditModal(row)}
-            className="p-1.5 rounded-lg text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 dark:text-gray-400 dark:hover:text-indigo-400 dark:hover:bg-indigo-900/30 transition-colors"
+            className="p-1.5 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg transition-colors"
             title="Editar test"
           >
-            <FiEdit2 className="w-4 h-4" />
+            <FiEdit2 size={18} />
           </button>
           <button
             onClick={() => setDeletingTest(row)}
-            className="p-1.5 rounded-lg text-gray-600 hover:text-red-600 hover:bg-red-50 dark:text-gray-400 dark:hover:text-red-400 dark:hover:bg-red-900/30 transition-colors"
+            className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
             title="Eliminar test"
           >
-            <FiTrash2 className="w-4 h-4" />
+            <FiTrash2 size={18} />
           </button>
         </div>
       )
@@ -239,6 +281,16 @@ export const TestConfigListPage: React.FC = () => {
             : `¿Está seguro de eliminar el test "${deletingTest?.name}"? Esta acción no se puede deshacer.`
         }
       />
+
+      {/* Confirmation Modal for Archive */}
+      <ConfirmModal
+        isOpen={!!archivingTest}
+        onCancel={() => setArchivingTest(null)}
+        onConfirm={handleConfirmArchive}
+        title="Archivar Configuración de Test"
+        message={`¿Está seguro de archivar la configuración de test "${archivingTest?.name}"? Pasará a estar archivada y no estará disponible para nuevas ejecuciones.`}
+      />
     </Page>
   );
 };
+

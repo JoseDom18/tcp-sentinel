@@ -50,6 +50,14 @@ public class UpdateTestDefinitionService implements UpdateTestDefinitionUseCase 
         List<TestCheckpoint> newDomainCheckpoints = new ArrayList<>();
         if (command.getCheckpoints() != null) {
             for (UpdateTestDefinitionCommand.CheckpointCommand chkCmd : command.getCheckpoints()) {
+                com.hefesto.tcpsentinel.testconfigmanagement.domain.EvaluationStandard std = null;
+                if (chkCmd.isPlcRequired() && chkCmd.getStandardType() != null) {
+                    std = com.hefesto.tcpsentinel.testconfigmanagement.domain.EvaluationStandard.create(
+                            com.hefesto.tcpsentinel.testconfigmanagement.domain.EvaluationStandard.StandardType.valueOf(chkCmd.getStandardType()),
+                            chkCmd.getTargetValue1(),
+                            chkCmd.getTargetValue2()
+                    );
+                }
                 TestCheckpoint domainChk = TestCheckpoint.update(
                         chkCmd.getId(),
                         existingTest.getId(),
@@ -58,11 +66,13 @@ public class UpdateTestDefinitionService implements UpdateTestDefinitionUseCase 
                         chkCmd.isPlcRequired(),
                         chkCmd.getMappedPlcId(),
                         chkCmd.getMappedPlcVariableId(),
-                        command.getAssignedPlcIds()
+                        command.getAssignedPlcIds(),
+                        std
                 );
                 newDomainCheckpoints.add(domainChk);
             }
         }
+
 
         boolean hasHistory = checkTestExecutionHistoryPort != null && checkTestExecutionHistoryPort.hasExecutionHistory(existingTest.getId());
 

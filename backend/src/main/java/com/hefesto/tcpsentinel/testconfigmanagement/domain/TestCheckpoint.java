@@ -21,6 +21,7 @@ public class TestCheckpoint {
     private final boolean isPlcRequired;
     private UUID mappedPlcId;
     private UUID mappedPlcVariableId;
+    private EvaluationStandard evaluationStandard;
 
     public static TestCheckpoint create(
             UUID testDefinitionId,
@@ -29,9 +30,10 @@ public class TestCheckpoint {
             boolean isPlcRequired,
             UUID mappedPlcId,
             UUID mappedPlcVariableId,
-            List<UUID> assignedPlcIds
+            List<UUID> assignedPlcIds,
+            EvaluationStandard evaluationStandard
     ) {
-        validate(prompt, isPlcRequired, mappedPlcId, mappedPlcVariableId, assignedPlcIds);
+        validate(prompt, isPlcRequired, mappedPlcId, mappedPlcVariableId, assignedPlcIds, evaluationStandard);
         return new TestCheckpoint(
                 UUID.randomUUID(),
                 testDefinitionId,
@@ -39,7 +41,8 @@ public class TestCheckpoint {
                 sequenceOrder,
                 isPlcRequired,
                 isPlcRequired ? mappedPlcId : null,
-                isPlcRequired ? mappedPlcVariableId : null
+                isPlcRequired ? mappedPlcVariableId : null,
+                isPlcRequired ? evaluationStandard : null
         );
     }
 
@@ -50,7 +53,8 @@ public class TestCheckpoint {
             int sequenceOrder,
             boolean isPlcRequired,
             UUID mappedPlcId,
-            UUID mappedPlcVariableId
+            UUID mappedPlcVariableId,
+            EvaluationStandard evaluationStandard
     ) {
         return new TestCheckpoint(
                 id,
@@ -59,7 +63,8 @@ public class TestCheckpoint {
                 sequenceOrder,
                 isPlcRequired,
                 mappedPlcId,
-                mappedPlcVariableId
+                mappedPlcVariableId,
+                evaluationStandard
         );
     }
 
@@ -71,9 +76,10 @@ public class TestCheckpoint {
             boolean isPlcRequired,
             UUID mappedPlcId,
             UUID mappedPlcVariableId,
-            List<UUID> assignedPlcIds
+            List<UUID> assignedPlcIds,
+            EvaluationStandard evaluationStandard
     ) {
-        validate(prompt, isPlcRequired, mappedPlcId, mappedPlcVariableId, assignedPlcIds);
+        validate(prompt, isPlcRequired, mappedPlcId, mappedPlcVariableId, assignedPlcIds, evaluationStandard);
         return new TestCheckpoint(
                 id != null ? id : UUID.randomUUID(),
                 testDefinitionId,
@@ -81,7 +87,8 @@ public class TestCheckpoint {
                 sequenceOrder,
                 isPlcRequired,
                 isPlcRequired ? mappedPlcId : null,
-                isPlcRequired ? mappedPlcVariableId : null
+                isPlcRequired ? mappedPlcVariableId : null,
+                isPlcRequired ? evaluationStandard : null
         );
     }
 
@@ -95,6 +102,7 @@ public class TestCheckpoint {
     public void clearPlcMapping() {
         this.mappedPlcId = null;
         this.mappedPlcVariableId = null;
+        this.evaluationStandard = null;
     }
 
     private static void validate(
@@ -102,7 +110,8 @@ public class TestCheckpoint {
             boolean isPlcRequired,
             UUID mappedPlcId,
             UUID mappedPlcVariableId,
-            List<UUID> assignedPlcIds
+            List<UUID> assignedPlcIds,
+            EvaluationStandard evaluationStandard
     ) {
         if (prompt == null || prompt.isBlank()) {
             throw new IllegalArgumentException("Checkpoint prompt text must not be null or blank");
@@ -117,6 +126,10 @@ public class TestCheckpoint {
             if (assignedPlcIds != null && !assignedPlcIds.contains(mappedPlcId)) {
                 throw new IllegalArgumentException("Selected PLC variable is not from a PLC assigned to this test");
             }
+            if (evaluationStandard == null) {
+                throw new IllegalArgumentException("Evaluation standard is required when isPlcRequired is true");
+            }
         }
     }
 }
+

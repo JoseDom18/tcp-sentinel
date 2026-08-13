@@ -14,10 +14,10 @@ import java.util.UUID;
 
 /**
  * Controller for deleting or archiving a TestDefinition.
- * Single endpoint: DELETE /api/v1/test-definitions/{id}
+ * Single endpoint: DELETE /api/test-definitions/{id}
  */
 @RestController
-@RequestMapping("/api/v1/test-definitions")
+@RequestMapping("/api/test-definitions")
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class DeleteTestDefinitionController {
 

@@ -5,7 +5,7 @@ import type { TestDefinition } from '../../../domain/types';
 export class GetTestDefinitionsApiClient implements GetTestDefinitionsApiPort {
   async getTestDefinitions(search?: string): Promise<TestDefinition[]> {
     const params = search ? { search } : {};
-    const response = await apiClient.get<TestDefinition[]>('/v1/test-definitions', { params });
+    const response = await apiClient.get<TestDefinition[]>('/test-definitions', { params });
     return response.data;
   }
 }

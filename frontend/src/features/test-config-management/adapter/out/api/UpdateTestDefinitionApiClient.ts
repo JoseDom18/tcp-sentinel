@@ -4,7 +4,7 @@ import type { TestDefinition, UpdateTestDefinitionDto } from '../../../domain/ty
 
 export class UpdateTestDefinitionApiClient implements UpdateTestDefinitionApiPort {
   async updateTestDefinition(id: string, dto: UpdateTestDefinitionDto): Promise<TestDefinition> {
-    const response = await apiClient.put<TestDefinition>(`/v1/test-definitions/${id}`, dto);
+    const response = await apiClient.put<TestDefinition>(`/test-definitions/${id}`, dto);
     return response.data;
   }
 }

@@ -4,7 +4,7 @@ import type { TestDefinition, ReorderCheckpointsDto } from '../../../domain/type
 
 export class ReorderCheckpointsApiClient implements ReorderCheckpointsApiPort {
   async reorderCheckpoints(testId: string, dto: ReorderCheckpointsDto): Promise<TestDefinition> {
-    const response = await apiClient.put<TestDefinition>(`/v1/test-definitions/${testId}/checkpoints/reorder`, dto);
+    const response = await apiClient.put<TestDefinition>(`/test-definitions/${testId}/checkpoints/reorder`, dto);
     return response.data;
   }
 }

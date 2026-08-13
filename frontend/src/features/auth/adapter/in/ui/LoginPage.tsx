@@ -17,17 +17,15 @@ export const LoginPage: React.FC = () => {
     setIsLoading(true);
 
     try {
-      await login(username, password);
+      await login({ username, password });
       navigate('/');
-    } catch (err: any) {
-      if (err.response && err.response.data && err.response.data.message) {
-        setError(err.response.data.message);
-      } else {
-        setError('Error al iniciar sesión. Verifica tus credenciales.');
-      }
+    } catch (err: unknown) {
+      const { getErrorMessage } = await import('../../../../../shared/api');
+      setError(getErrorMessage(err, 'Error al iniciar sesión. Verifica tus credenciales.'));
     } finally {
       setIsLoading(false);
     }
+
   };
 
   return (

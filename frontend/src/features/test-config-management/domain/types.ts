@@ -1,3 +1,5 @@
+import type { StandardType } from './EvaluationStandard';
+
 export type TestDefinitionStatus = 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
 
 export interface TestCheckpoint {
@@ -8,6 +10,9 @@ export interface TestCheckpoint {
   isPlcRequired: boolean;
   mappedPlcId?: string | null;
   mappedPlcVariableId?: string | null;
+  standardType?: StandardType | null;
+  targetValue1?: string | null;
+  targetValue2?: string | null;
 }
 
 export interface TestDefinition {
@@ -34,6 +39,9 @@ export interface CreateTestDefinitionDto {
     isPlcRequired: boolean;
     mappedPlcId?: string | null;
     mappedPlcVariableId?: string | null;
+    standardType?: StandardType | null;
+    targetValue1?: string | null;
+    targetValue2?: string | null;
   }[];
 }
 
@@ -48,8 +56,12 @@ export interface UpdateTestDefinitionDto {
     isPlcRequired: boolean;
     mappedPlcId?: string | null;
     mappedPlcVariableId?: string | null;
+    standardType?: StandardType | null;
+    targetValue1?: string | null;
+    targetValue2?: string | null;
   }[];
 }
+
 
 export interface ReorderCheckpointsDto {
   checkpointIdsInOrder: string[];

@@ -12,16 +12,19 @@ interface PageProps {
   title: string;
   description?: string;
   action?: PageActionConfig;
+  variant?: 'default' | 'red-fade' | 'indigo-fade';
   children: React.ReactNode;
 }
 
-export const Page: React.FC<PageProps> = ({ title, description, action, children }) => {
+export const Page: React.FC<PageProps> = ({ title, description, action, variant = 'red-fade', children }) => {
   return (
     <div className="space-y-6 animate-in fade-in duration-500 relative">
       <PageHeader 
         title={title} 
         description={description} 
+        variant={variant}
       />
+
       
       <div className={`w-full ${action ? 'pb-24' : ''}`}>
         {children}

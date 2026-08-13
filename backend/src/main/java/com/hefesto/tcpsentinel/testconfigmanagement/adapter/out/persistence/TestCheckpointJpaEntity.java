@@ -46,4 +46,14 @@ public class TestCheckpointJpaEntity {
 
     @Column(name = "mapped_plc_variable_id")
     private UUID mappedPlcVariableId;
+
+    @Column(name = "standard_type", length = 30)
+    private String standardType;
+
+    @Column(name = "target_value1", length = 100)
+    private String targetValue1;
+
+    @Column(name = "target_value2", length = 100)
+    private String targetValue2;
 }
+

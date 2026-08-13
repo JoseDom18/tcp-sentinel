@@ -1,5 +1,8 @@
 import { useState, useCallback } from 'react';
+import { getErrorMessage } from '../../../../../shared/api';
 import { getTestDefinitionsService } from '../../../application/service/GetTestDefinitionsService';
+
+
 import { getTestDefinitionByIdService } from '../../../application/service/GetTestDefinitionByIdService';
 import { createTestDefinitionService } from '../../../application/service/CreateTestDefinitionService';
 import { updateTestDefinitionService } from '../../../application/service/UpdateTestDefinitionService';
@@ -20,9 +23,9 @@ export function useTestConfigManagement() {
       setTests(data);
       return data;
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error al cargar las configuraciones de test.';
+      const msg = getErrorMessage(err, 'Error al cargar las configuraciones de test.');
       setError(msg);
-      throw err;
+      throw new Error(msg);
     } finally {
       setLoading(false);
     }
@@ -34,9 +37,9 @@ export function useTestConfigManagement() {
     try {
       return await getTestDefinitionByIdService.execute(id);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error al obtener los detalles del test.';
+      const msg = getErrorMessage(err, 'Error al obtener los detalles del test.');
       setError(msg);
-      throw err;
+      throw new Error(msg);
     } finally {
       setLoading(false);
     }
@@ -50,9 +53,9 @@ export function useTestConfigManagement() {
       setTests((prev) => [newTest, ...prev]);
       return newTest;
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error al crear la configuración del test.';
+      const msg = getErrorMessage(err, 'Error al crear la configuración del test.');
       setError(msg);
-      throw err;
+      throw new Error(msg);
     } finally {
       setLoading(false);
     }
@@ -66,9 +69,9 @@ export function useTestConfigManagement() {
       setTests((prev) => prev.map((t) => (t.id === id ? updated : t)));
       return updated;
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error al actualizar la configuración del test.';
+      const msg = getErrorMessage(err, 'Error al actualizar la configuración del test.');
       setError(msg);
-      throw err;
+      throw new Error(msg);
     } finally {
       setLoading(false);
     }
@@ -81,9 +84,9 @@ export function useTestConfigManagement() {
       await deleteTestDefinitionService.execute(id);
       setTests((prev) => prev.filter((t) => t.id !== id));
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error al eliminar el test.';
+      const msg = getErrorMessage(err, 'Error al eliminar el test.');
       setError(msg);
-      throw err;
+      throw new Error(msg);
     } finally {
       setLoading(false);
     }
@@ -97,12 +100,30 @@ export function useTestConfigManagement() {
       setTests((prev) => prev.map((t) => (t.id === testId ? updated : t)));
       return updated;
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error al reordenar los checkpoints.';
+      const msg = getErrorMessage(err, 'Error al reordenar los checkpoints.');
       setError(msg);
-      throw err;
+      throw new Error(msg);
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  const updateTestStatus = useCallback(async (id: string, status: string): Promise<TestDefinition> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const { updateTestStatusService } = await import('../../../application/service/UpdateTestStatusService');
+      const updated = await updateTestStatusService.execute(id, status);
+      setTests((prev) => prev.map((t) => (t.id === id ? updated : t)));
+      return updated;
+    } catch (err: unknown) {
+      const msg = getErrorMessage(err, 'Error al cambiar el estado del test.');
+      setError(msg);
+      throw new Error(msg);
+    } finally {
+      setLoading(false);
+    }
+
   }, []);
 
   return {
@@ -114,6 +135,8 @@ export function useTestConfigManagement() {
     createTest,
     updateTest,
     deleteTest,
-    reorderCheckpoints
+    reorderCheckpoints,
+    updateTestStatus,
   };
 }
+

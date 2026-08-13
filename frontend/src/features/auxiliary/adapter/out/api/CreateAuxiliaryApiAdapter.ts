@@ -1,24 +1,19 @@
+import axios from "axios";
+import { apiClient, getErrorMessage } from "../../../../../shared/api";
 import type { Auxiliary, CreateAuxiliaryPayload } from "../../../domain/Auxiliary";
 import type { CreateAuxiliaryApiPort } from "../../../application/port/out/CreateAuxiliaryApiPort";
 
 export class CreateAuxiliaryApiAdapter implements CreateAuxiliaryApiPort {
   async createAuxiliary(payload: CreateAuxiliaryPayload): Promise<Auxiliary> {
-    const response = await fetch("/api/auxiliary", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!response.ok) {
-      if (response.status === 409) {
+    try {
+      const response = await apiClient.post<Auxiliary>("/auxiliary", payload);
+      return response.data;
+    } catch (err) {
+      if (axios.isAxiosError(err) && err.response?.status === 409) {
         throw new Error("An auxiliary with this name already exists");
       }
-      throw new Error(`Failed to create auxiliary: ${response.statusText}`);
+      throw new Error(getErrorMessage(err, "Failed to create auxiliary"));
     }
-
-    return response.json();
   }
 }
 

@@ -80,9 +80,19 @@ public class TestDefinitionPersistenceAdapter implements
                     chkJpa.setPlcRequired(domainChk.isPlcRequired());
                     chkJpa.setMappedPlcId(domainChk.getMappedPlcId());
                     chkJpa.setMappedPlcVariableId(domainChk.getMappedPlcVariableId());
+                    if (domainChk.getEvaluationStandard() != null) {
+                        chkJpa.setStandardType(domainChk.getEvaluationStandard().getStandardType().name());
+                        chkJpa.setTargetValue1(domainChk.getEvaluationStandard().getTargetValue1());
+                        chkJpa.setTargetValue2(domainChk.getEvaluationStandard().getTargetValue2());
+                    } else {
+                        chkJpa.setStandardType(null);
+                        chkJpa.setTargetValue1(null);
+                        chkJpa.setTargetValue2(null);
+                    }
                     updatedChks.add(chkJpa);
                 }
             }
+
             entity.getCheckpoints().clear();
             entity.getCheckpoints().addAll(updatedChks);
         } else {

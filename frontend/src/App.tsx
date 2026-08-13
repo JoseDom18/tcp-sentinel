@@ -10,6 +10,7 @@ import { SetupAccountForm } from './features/users/adapter/in/ui/components/Setu
 import { AuxiliariesPage } from './features/auxiliary/adapter/in/ui/pages/AuxiliariesPage';
 import { PlcListPage } from './features/plc-management/adapter/in/pages/PlcListPage';
 import { TestConfigListPage } from './features/test-config-management/adapter/in/pages/TestConfigListPage';
+import { TestExecutionPage } from './features/test-execution/adapter/in/pages/TestExecutionPage';
 
 function App() {
   const role = useAuthStore((state) => state.role);
@@ -22,6 +23,7 @@ function App() {
           <Route path="/*" element={<MainLayout />}>
             {/* Define sub-routes here later. For now we just render a placeholder for the index */}
             <Route index element={<div className="p-8 rounded-2xl bg-slate-800/70 backdrop-blur-md border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.3)]"><h2>Bienvenido a TCP Sentinel</h2><p>Selecciona una opción del menú lateral.</p></div>} />
+            <Route path="test-execution" element={<TestExecutionPage />} />
             <Route path="users" element={role === 'ADMINISTRADOR' ? <UsersPage /> : <div className="p-8 rounded-2xl bg-red-900/50 backdrop-blur-md border border-red-500/50 text-white"><h2>Acceso Denegado</h2><p>No tienes permisos para ver este módulo.</p></div>} />
             <Route path="auxiliaries" element={<AuxiliariesPage />} />
             <Route path="admin/plcs" element={role === 'ADMINISTRADOR' ? <PlcListPage /> : <div className="p-8 rounded-2xl bg-red-900/50 backdrop-blur-md border border-red-500/50 text-white"><h2>Acceso Denegado</h2><p>No tienes permisos para ver este módulo.</p></div>} />
@@ -31,5 +33,6 @@ function App() {
       </BrowserRouter>
   );
 }
+
 
 export default App;

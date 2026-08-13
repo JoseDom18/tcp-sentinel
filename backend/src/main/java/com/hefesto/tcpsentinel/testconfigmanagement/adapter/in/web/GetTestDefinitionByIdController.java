@@ -18,10 +18,10 @@ import java.util.stream.Collectors;
 
 /**
  * Controller for fetching a single TestDefinition by ID.
- * Single endpoint: GET /api/v1/test-definitions/{id}
+ * Single endpoint: GET /api/test-definitions/{id}
  */
 @RestController
-@RequestMapping("/api/v1/test-definitions")
+@RequestMapping("/api/test-definitions")
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class GetTestDefinitionByIdController {
 
@@ -54,7 +54,10 @@ public class GetTestDefinitionByIdController {
                             c.getSequenceOrder(),
                             c.isPlcRequired(),
                             c.getMappedPlcId(),
-                            c.getMappedPlcVariableId()
+                            c.getMappedPlcVariableId(),
+                            c.getEvaluationStandard() != null ? c.getEvaluationStandard().getStandardType().name() : null,
+                            c.getEvaluationStandard() != null ? c.getEvaluationStandard().getTargetValue1() : null,
+                            c.getEvaluationStandard() != null ? c.getEvaluationStandard().getTargetValue2() : null
                     ))
                     .collect(Collectors.toList())
                     : List.of();
@@ -78,7 +81,11 @@ public class GetTestDefinitionByIdController {
                 int sequenceOrder,
                 boolean isPlcRequired,
                 UUID mappedPlcId,
-                UUID mappedPlcVariableId
+                UUID mappedPlcVariableId,
+                String standardType,
+                String targetValue1,
+                String targetValue2
         ) {}
     }
 }
+

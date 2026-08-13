@@ -1,5 +1,6 @@
 package com.hefesto.tcpsentinel.testconfigmanagement.adapter.out.persistence;
 
+import com.hefesto.tcpsentinel.testconfigmanagement.domain.EvaluationStandard;
 import com.hefesto.tcpsentinel.testconfigmanagement.domain.TestCheckpoint;
 import com.hefesto.tcpsentinel.testconfigmanagement.domain.TestDefinition;
 import com.hefesto.tcpsentinel.testconfigmanagement.domain.TestDefinitionStatus;
@@ -50,6 +51,14 @@ public class TestDefinitionMapper {
         if (entity == null) {
             return null;
         }
+        EvaluationStandard std = entity.getStandardType() != null
+                ? EvaluationStandard.reconstitute(
+                EvaluationStandard.StandardType.valueOf(entity.getStandardType()),
+                entity.getTargetValue1(),
+                entity.getTargetValue2()
+        )
+                : null;
+
         return TestCheckpoint.reconstitute(
                 entity.getId(),
                 entity.getTestDefinition().getId(),
@@ -57,7 +66,8 @@ public class TestDefinitionMapper {
                 entity.getSequenceOrder(),
                 entity.isPlcRequired(),
                 entity.getMappedPlcId(),
-                entity.getMappedPlcVariableId()
+                entity.getMappedPlcVariableId(),
+                std
         );
     }
 
@@ -97,6 +107,11 @@ public class TestDefinitionMapper {
                 chkJpa.setPlcRequired(chk.isPlcRequired());
                 chkJpa.setMappedPlcId(chk.getMappedPlcId());
                 chkJpa.setMappedPlcVariableId(chk.getMappedPlcVariableId());
+                if (chk.getEvaluationStandard() != null) {
+                    chkJpa.setStandardType(chk.getEvaluationStandard().getStandardType().name());
+                    chkJpa.setTargetValue1(chk.getEvaluationStandard().getTargetValue1());
+                    chkJpa.setTargetValue2(chk.getEvaluationStandard().getTargetValue2());
+                }
                 checkpoints.add(chkJpa);
             }
         }
@@ -105,3 +120,4 @@ public class TestDefinitionMapper {
         return entity;
     }
 }
+

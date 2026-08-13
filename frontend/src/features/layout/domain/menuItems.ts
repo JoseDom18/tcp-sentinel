@@ -1,5 +1,7 @@
 import type { MenuItem } from './MenuItem';
-import { FiHome, FiUsers, FiSettings, FiActivity, FiUserPlus, FiServer, FiCheckSquare } from 'react-icons/fi';
+import { FiHome, FiUsers, FiUserPlus, FiServer, FiCheckSquare, FiPlay } from 'react-icons/fi';
+
+
 
 export const menuItems: MenuItem[] = [
   {
@@ -10,10 +12,10 @@ export const menuItems: MenuItem[] = [
     rolesAllowed: ['OPERADOR', 'ADMINISTRADOR'],
   },
   {
-    id: 'monitoring',
-    title: 'Monitoreo',
-    path: '/monitoring',
-    icon: FiActivity,
+    id: 'test-execution',
+    title: 'Módulo de Test',
+    path: '/test-execution',
+    icon: FiPlay,
     rolesAllowed: ['OPERADOR', 'ADMINISTRADOR'],
   },
   {
@@ -43,12 +45,5 @@ export const menuItems: MenuItem[] = [
     path: '/admin/test-config',
     icon: FiCheckSquare,
     rolesAllowed: ['ADMINISTRADOR'],
-  },
-  {
-    id: 'settings',
-    title: 'Configuración',
-    path: '/settings',
-    icon: FiSettings,
-    rolesAllowed: ['ADMINISTRADOR'],
-  },
+  }
 ];

@@ -3,7 +3,7 @@ import type { DeleteTestDefinitionApiPort } from '../../../application/port/out/
 
 export class DeleteTestDefinitionApiClient implements DeleteTestDefinitionApiPort {
   async deleteTestDefinition(id: string): Promise<void> {
-    await apiClient.delete(`/v1/test-definitions/${id}`);
+    await apiClient.delete(`/test-definitions/${id}`);
   }
 }
 

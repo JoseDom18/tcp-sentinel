@@ -6,13 +6,16 @@ import { useAuthStore } from '../../../../auth/application/service/useAuthStore'
 interface PageHeaderProps {
   title: string;
   description?: string;
+  variant?: 'default' | 'red-fade' | 'indigo-fade';
 }
 
-export const PageHeader: React.FC<PageHeaderProps> = ({ title, description }) => {
+export const PageHeader: React.FC<PageHeaderProps> = ({ title, description, variant = 'red-fade' }) => {
   const navigate = useNavigate();
-  const { username, role, logout } = useAuthStore();
+  const { username, fullName, role, logout } = useAuthStore();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const displayName = fullName || username || 'Usuario';
 
   const handleLogout = async () => {
     await logout();
@@ -20,7 +23,12 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, description }) =>
   };
 
   const getInitials = (name: string) => {
-    return name ? name.substring(0, 2).toUpperCase() : 'U';
+    if (!name) return 'U';
+    const parts = name.trim().split(' ');
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return name.substring(0, 2).toUpperCase();
   };
 
   useEffect(() => {
@@ -33,8 +41,16 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, description }) =>
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const containerStyle =
+    variant === 'red-fade'
+      ? 'bg-gradient-to-r from-slate-800 via-slate-800 to-red-950/80 border border-red-900/40 shadow-xl shadow-red-950/20'
+      : variant === 'indigo-fade'
+      ? 'bg-gradient-to-r from-slate-800 via-slate-800 to-indigo-950/80 border border-indigo-900/40 shadow-xl shadow-indigo-950/20'
+      : 'bg-white dark:bg-gray-800 shadow-sm border border-gray-100 dark:border-gray-700';
+
   return (
-    <div className="flex items-center justify-between bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-6">
+    <div className={`flex items-center justify-between rounded-2xl p-6 transition-all duration-300 ${containerStyle}`}>
+
       <div className="flex items-center space-x-4">
         <button 
           onClick={() => navigate(-1)}
@@ -54,16 +70,17 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, description }) =>
 
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 shrink-0 bg-gradient-to-br from-indigo-500 to-indigo-700 rounded-full flex items-center justify-center font-bold text-white shadow-md border border-indigo-400/20">
-            {getInitials(username || '')}
+            {getInitials(displayName)}
           </div>
           <div className="hidden sm:flex flex-col">
             <span className="text-sm font-semibold text-gray-900 dark:text-white">
-              {username || 'Usuario'}
+              {displayName}
             </span>
             <span className="text-xs text-gray-500 dark:text-gray-400 capitalize">
               {role?.toLowerCase() || 'Operador'}
             </span>
           </div>
+
           
           <div className="relative ml-2" ref={dropdownRef}>
             <button 

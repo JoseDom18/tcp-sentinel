@@ -35,4 +35,14 @@ public class AuthUser {
         this.modifiedAt = modifiedAt;
     }
 
+    public String getFullName() {
+        if (name == null || name.isBlank()) {
+            return userName;
+        }
+        if (lastName == null || lastName.isBlank()) {
+            return name.trim();
+        }
+        return (name.trim() + " " + lastName.trim()).trim();
+    }
 }
+

@@ -1,3 +1,6 @@
 package com.hefesto.tcpsentinel.auth.application.port.in;
 
-public record LoginResult(String token, String role) {}
+import java.util.UUID;
+
+public record LoginResult(String token, UUID userId, String username, String fullName, String role) {}
+

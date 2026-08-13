@@ -20,10 +20,10 @@ import java.util.stream.Collectors;
 
 /**
  * Controller for updating a TestDefinition.
- * Single endpoint: PUT /api/v1/test-definitions/{id}
+ * Single endpoint: PUT /api/test-definitions/{id}
  */
 @RestController
-@RequestMapping("/api/v1/test-definitions")
+@RequestMapping("/api/test-definitions")
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class UpdateTestDefinitionController {
 
@@ -43,7 +43,10 @@ public class UpdateTestDefinitionController {
                         c.sequenceOrder(),
                         c.isPlcRequired(),
                         c.mappedPlcId(),
-                        c.mappedPlcVariableId()
+                        c.mappedPlcVariableId(),
+                        c.standardType(),
+                        c.targetValue1(),
+                        c.targetValue2()
                 ))
                 .collect(Collectors.toList())
                 : List.of();
@@ -72,7 +75,10 @@ public class UpdateTestDefinitionController {
                 int sequenceOrder,
                 boolean isPlcRequired,
                 UUID mappedPlcId,
-                UUID mappedPlcVariableId
+                UUID mappedPlcVariableId,
+                String standardType,
+                String targetValue1,
+                String targetValue2
         ) {}
     }
 
@@ -96,7 +102,10 @@ public class UpdateTestDefinitionController {
                             c.getSequenceOrder(),
                             c.isPlcRequired(),
                             c.getMappedPlcId(),
-                            c.getMappedPlcVariableId()
+                            c.getMappedPlcVariableId(),
+                            c.getEvaluationStandard() != null ? c.getEvaluationStandard().getStandardType().name() : null,
+                            c.getEvaluationStandard() != null ? c.getEvaluationStandard().getTargetValue1() : null,
+                            c.getEvaluationStandard() != null ? c.getEvaluationStandard().getTargetValue2() : null
                     ))
                     .collect(Collectors.toList())
                     : List.of();
@@ -120,7 +129,11 @@ public class UpdateTestDefinitionController {
                 int sequenceOrder,
                 boolean isPlcRequired,
                 UUID mappedPlcId,
-                UUID mappedPlcVariableId
+                UUID mappedPlcVariableId,
+                String standardType,
+                String targetValue1,
+                String targetValue2
         ) {}
     }
 }
+

@@ -62,10 +62,42 @@ public class Plc {
     }
 
     public void validateMappings() {
-        for (RegisterMapping m : this.mappings) {
-            int length = m.getDataType().getLength();
-            if (m.getRegisterNumber() + length > this.totalExpectedRegisters) {
-                throw new IllegalArgumentException(String.format("Register %d with length %d is out of bounds, max allowed is %d", m.getRegisterNumber(), length, this.totalExpectedRegisters));
+        if (this.mappings == null) {
+            return;
+        }
+
+        for (int i = 0; i < this.mappings.size(); i++) {
+            RegisterMapping m1 = this.mappings.get(i);
+            int length1 = m1.getDataType().getLength();
+            int start1 = m1.getRegisterNumber();
+            int end1 = start1 + length1 - 1;
+
+            if (start1 < 0 || start1 + length1 > this.totalExpectedRegisters) {
+                throw new IllegalArgumentException(String.format(
+                        "Register %d with length %d is out of bounds, max allowed is %d",
+                        start1, length1, this.totalExpectedRegisters));
+            }
+
+            for (int j = i + 1; j < this.mappings.size(); j++) {
+                RegisterMapping m2 = this.mappings.get(j);
+                int length2 = m2.getDataType().getLength();
+                int start2 = m2.getRegisterNumber();
+                int end2 = start2 + length2 - 1;
+
+                boolean overlaps = (start1 <= end2 && end1 >= start2);
+                if (overlaps) {
+                    // Exception: allow multiple BOOLEANs on the same register if they have distinct bitNumbers
+                    if (m1.getDataType() == DataType.BOOLEAN && m2.getDataType() == DataType.BOOLEAN
+                            && start1 == start2
+                            && m1.getBitNumber() != null && m2.getBitNumber() != null
+                            && !m1.getBitNumber().equals(m2.getBitNumber())) {
+                        continue;
+                    }
+
+                    throw new IllegalArgumentException(String.format(
+                            "Register overlap detected: '%s' (reg %d-%d) conflicts with '%s' (reg %d-%d)",
+                            m1.getName(), start1, end1, m2.getName(), start2, end2));
+                }
             }
         }
     }

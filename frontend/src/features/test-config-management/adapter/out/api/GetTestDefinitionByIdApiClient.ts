@@ -4,7 +4,7 @@ import type { TestDefinition } from '../../../domain/types';
 
 export class GetTestDefinitionByIdApiClient implements GetTestDefinitionByIdApiPort {
   async getTestDefinitionById(id: string): Promise<TestDefinition> {
-    const response = await apiClient.get<TestDefinition>(`/v1/test-definitions/${id}`);
+    const response = await apiClient.get<TestDefinition>(`/test-definitions/${id}`);
     return response.data;
   }
 }
