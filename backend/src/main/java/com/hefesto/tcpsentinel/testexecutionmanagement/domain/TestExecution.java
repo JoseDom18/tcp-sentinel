@@ -167,6 +167,17 @@ public class TestExecution {
         this.overallResult = (this.failedCount == 0 && this.skippedCount == 0) ? OverallResult.PASSED : OverallResult.FAILED;
     }
 
+    public void abortExecution() {
+        if (this.status != ExecutionStatus.IN_PROGRESS) {
+            throw new IllegalStateException("Execution session is not in progress");
+        }
+        this.completedAt = LocalDateTime.now();
+        this.status = ExecutionStatus.ABORTED;
+        this.executionDurationSeconds = (int) Duration.between(this.startedAt, this.completedAt).toSeconds();
+        recalculateCounts();
+        this.overallResult = OverallResult.FAILED;
+    }
+
     public void archive() {
         if (this.isArchived) {
             return;

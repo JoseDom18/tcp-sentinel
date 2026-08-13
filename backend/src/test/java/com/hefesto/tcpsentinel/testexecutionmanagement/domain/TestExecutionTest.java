@@ -91,4 +91,25 @@ class TestExecutionTest {
         assertNotNull(execution.getCompletedAt());
         assertTrue(execution.getExecutionDurationSeconds() >= 0);
     }
+
+    @Test
+    @DisplayName("Should abort execution session and set status to ABORTED")
+    void abortTestExecution() {
+        TestExecution execution = TestExecution.create(
+                UUID.randomUUID(),
+                1,
+                UUID.randomUUID(),
+                "Operador Test",
+                List.of(),
+                "{\"snapshot\":\"data\"}",
+                List.of()
+        );
+
+        execution.abortExecution();
+
+        assertEquals(ExecutionStatus.ABORTED, execution.getStatus());
+        assertEquals(TestExecution.OverallResult.FAILED, execution.getOverallResult());
+        assertNotNull(execution.getCompletedAt());
+        assertNotNull(execution.getExecutionDurationSeconds());
+    }
 }

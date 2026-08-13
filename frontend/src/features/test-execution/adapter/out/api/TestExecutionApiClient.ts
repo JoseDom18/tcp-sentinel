@@ -25,6 +25,11 @@ export class TestExecutionApiClient implements TestExecutionApiPort {
     return response.data;
   }
 
+  async abortExecution(executionId: string): Promise<TestExecution> {
+    const response = await apiClient.post<TestExecution>(`${API_BASE}/${executionId}/abort`);
+    return response.data;
+  }
+
   async testPlcConnection(plcId: string): Promise<PlcConnectionStatus> {
     const response = await apiClient.post<PlcConnectionStatus>(`${API_BASE}/plc/${plcId}/test-connection`);
     return response.data;

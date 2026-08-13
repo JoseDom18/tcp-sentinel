@@ -14,6 +14,7 @@ import { getErrorMessage } from '../../../../../shared/api';
 import { startExecutionSessionService } from '../../../application/service/StartExecutionSessionService';
 import { recordCheckpointResultService } from '../../../application/service/RecordCheckpointResultService';
 import { completeExecutionSessionService } from '../../../application/service/CompleteExecutionSessionService';
+import { abortExecutionSessionService } from '../../../application/service/AbortExecutionSessionService';
 import { testPlcConnectionsService } from '../../../application/service/TestPlcConnectionsService';
 import { readPlcVariableService } from '../../../application/service/ReadPlcVariableService';
 import { getTestDefinitionsService } from '../../../../test-config-management/application/service/GetTestDefinitionsService';
@@ -263,6 +264,24 @@ export const useTestExecution = () => {
   }, [currentExecution]);
 
   /**
+   * Aborta la sesión de prueba activa.
+   */
+  const abortExecutionSession = useCallback(async () => {
+    if (!currentExecution) return null;
+    setIsLoading(true);
+    try {
+      const aborted = await abortExecutionSessionService.execute(currentExecution.id);
+      setCurrentExecution(aborted);
+      return aborted;
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Error al abortar el test.'));
+      return null;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [currentExecution]);
+
+  /**
    * Agrega un nuevo auxiliar creado dinámicamente.
    */
   const addCreatedAuxiliary = useCallback((newAux: { id: string; fullName: string }) => {
@@ -293,6 +312,7 @@ export const useTestExecution = () => {
     recordResult,
     readAndEvaluatePlcVariable,
     completeExecutionSession,
+    abortExecutionSession,
     addCreatedAuxiliary,
   };
 };

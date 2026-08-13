@@ -6,6 +6,7 @@ import type { ReadPlcVariableApiPort } from './ReadPlcVariableApiPort';
 import type { GetExecutionByIdApiPort } from './GetExecutionByIdApiPort';
 import type { ListExecutionsApiPort } from './ListExecutionsApiPort';
 import type { ArchiveExecutionApiPort } from './ArchiveExecutionApiPort';
+import type { AbortExecutionApiPort } from './AbortExecutionApiPort';
 
 export interface TestExecutionApiPort
   extends StartExecutionApiPort,
@@ -15,4 +16,5 @@ export interface TestExecutionApiPort
     ReadPlcVariableApiPort,
     GetExecutionByIdApiPort,
     ListExecutionsApiPort,
-    ArchiveExecutionApiPort {}
+    ArchiveExecutionApiPort,
+    AbortExecutionApiPort {}

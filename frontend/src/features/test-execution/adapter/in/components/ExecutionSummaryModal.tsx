@@ -1,6 +1,6 @@
 import type { TestExecution } from '../../../domain/types';
 
-import { FiCheckCircle, FiXCircle, FiClock, FiFileText } from 'react-icons/fi';
+import { FiCheckCircle, FiXCircle, FiAlertOctagon, FiClock, FiFileText } from 'react-icons/fi';
 
 interface ExecutionSummaryModalProps {
   isOpen: boolean;
@@ -15,7 +15,8 @@ export const ExecutionSummaryModal: React.FC<ExecutionSummaryModalProps> = ({
 }) => {
   if (!isOpen || !execution) return null;
 
-  const isPassed = execution.overallResult === 'PASSED';
+  const isAborted = execution.status === 'ABORTED';
+  const isPassed = !isAborted && execution.overallResult === 'PASSED';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fadeIn">
@@ -23,18 +24,32 @@ export const ExecutionSummaryModal: React.FC<ExecutionSummaryModalProps> = ({
         <div className="flex flex-col items-center text-center space-y-3">
           <div
             className={`flex items-center justify-center w-20 h-20 rounded-full ${
-              isPassed
+              isAborted
+                ? 'bg-amber-950/80 text-amber-400 border-2 border-amber-500 shadow-[0_0_30px_#f59e0b]'
+                : isPassed
                 ? 'bg-emerald-950/80 text-emerald-400 border-2 border-emerald-500 shadow-[0_0_30px_#10b981]'
                 : 'bg-red-950/80 text-red-400 border-2 border-red-500 shadow-[0_0_30px_#ef4444]'
             }`}
           >
-            {isPassed ? <FiCheckCircle className="w-10 h-10" /> : <FiXCircle className="w-10 h-10" />}
+            {isAborted ? (
+              <FiAlertOctagon className="w-10 h-10" />
+            ) : isPassed ? (
+              <FiCheckCircle className="w-10 h-10" />
+            ) : (
+              <FiXCircle className="w-10 h-10" />
+            )}
           </div>
           <h2 className="text-2xl font-black text-white">
-            {isPassed ? '¡Prueba Completada Exitosamente!' : 'Prueba Completada con Fallos'}
+            {isAborted
+              ? 'Prueba Abortada por el Operador'
+              : isPassed
+              ? '¡Prueba Completada Exitosamente!'
+              : 'Prueba Completada con Fallos'}
           </h2>
           <p className="text-xs text-gray-400">
-            Resumen detallado de resultados y métricas del test ejecutado.
+            {isAborted
+              ? 'La ejecución fue cancelada intencionalmente. Resumen de avance hasta el momento de abortar.'
+              : 'Resumen detallado de resultados y métricas del test ejecutado.'}
           </p>
         </div>
 

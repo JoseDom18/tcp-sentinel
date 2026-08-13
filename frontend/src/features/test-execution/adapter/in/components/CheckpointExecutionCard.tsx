@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { ExecutionCheckpointResult } from '../../../domain/types';
 import { STANDARD_TYPE_LABELS, type StandardType } from '../../../../test-config-management/domain/EvaluationStandard';
+import { PreReadingTimerModal } from './PreReadingTimerModal';
 
 import { FiCpu, FiCheck, FiX, FiClock, FiRefreshCw, FiAlertTriangle, FiMessageSquare } from 'react-icons/fi';
 
@@ -9,7 +10,7 @@ interface CheckpointExecutionCardProps {
   index: number;
   total: number;
   onRecordResult: (status: 'PASSED' | 'FAILED', comment: string, measuredVal?: string, retryCount?: number) => void;
-  onOpenTimerModal: () => void;
+  onOpenTimerModal?: () => void;
   onReadPlcVariable: () => Promise<string | null>;
   isPollingPlc: boolean;
 }
@@ -19,13 +20,13 @@ export const CheckpointExecutionCard: React.FC<CheckpointExecutionCardProps> = (
   index,
   total,
   onRecordResult,
-  onOpenTimerModal,
   onReadPlcVariable,
   isPollingPlc,
 }) => {
   const [userComment, setUserComment] = useState<string>(checkpoint.userComment || '');
   const [readFailTimeout, setReadFailTimeout] = useState<boolean>(false);
   const [currentRetries, setCurrentRetries] = useState<number>(checkpoint.retryCount || 0);
+  const [isTimerModalOpen, setIsTimerModalOpen] = useState<boolean>(false);
 
   const handleManualPass = () => {
     onRecordResult('PASSED', userComment, checkpoint.measuredValue || 'MANUAL_OK', currentRetries);
@@ -41,7 +42,14 @@ export const CheckpointExecutionCard: React.FC<CheckpointExecutionCardProps> = (
     if (!val) {
       setReadFailTimeout(true);
       setCurrentRetries((r) => r + 1);
+    } else {
+      onRecordResult('PASSED', userComment, val, currentRetries);
     }
+  };
+
+  const handleTimerComplete = () => {
+    setIsTimerModalOpen(false);
+    handleExecutePlcRead();
   };
 
   return (
@@ -107,7 +115,7 @@ export const CheckpointExecutionCard: React.FC<CheckpointExecutionCardProps> = (
             </span>
             <button
               type="button"
-              onClick={onOpenTimerModal}
+              onClick={() => setIsTimerModalOpen(true)}
               disabled={isPollingPlc}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition-all disabled:opacity-50"
             >
@@ -177,23 +185,33 @@ export const CheckpointExecutionCard: React.FC<CheckpointExecutionCardProps> = (
         />
       </div>
 
-      {/* Manual Actions (Exitoso / Fallido) */}
-      <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-700">
-        <button
-          type="button"
-          onClick={handleManualFail}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-800 text-xs font-bold transition-all"
-        >
-          <FiX className="w-4 h-4" /> Fallido
-        </button>
-        <button
-          type="button"
-          onClick={handleManualPass}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg transition-all"
-        >
-          <FiCheck className="w-4 h-4" /> Exitoso
-        </button>
-      </div>
+      {/* Manual Actions (Exitoso / Fallido) - Only for non-PLC manual checkpoints */}
+      {!checkpoint.isPlcRequired && (
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-700">
+          <button
+            type="button"
+            onClick={handleManualFail}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-800 text-xs font-bold transition-all"
+          >
+            <FiX className="w-4 h-4" /> Fallido
+          </button>
+          <button
+            type="button"
+            onClick={handleManualPass}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg transition-all"
+          >
+            <FiCheck className="w-4 h-4" /> Exitoso
+          </button>
+        </div>
+      )}
+
+      {/* Pre-reading Timer Modal */}
+      <PreReadingTimerModal
+        isOpen={isTimerModalOpen}
+        onClose={() => setIsTimerModalOpen(false)}
+        onTimerComplete={handleTimerComplete}
+      />
     </div>
   );
 };
+

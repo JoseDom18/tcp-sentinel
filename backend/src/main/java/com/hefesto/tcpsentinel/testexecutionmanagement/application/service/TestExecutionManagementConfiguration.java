@@ -10,6 +10,7 @@ import com.hefesto.tcpsentinel.testexecutionmanagement.adapter.out.persistence.T
 import com.hefesto.tcpsentinel.testexecutionmanagement.adapter.out.plcmanagement.ModbusTcpClientHelper;
 import com.hefesto.tcpsentinel.testexecutionmanagement.adapter.out.plcmanagement.PlcExecutionAdapter;
 import com.hefesto.tcpsentinel.testexecutionmanagement.adapter.out.testconfigmanagement.TestConfigExecutionAdapter;
+import com.hefesto.tcpsentinel.testexecutionmanagement.application.port.in.AbortTestExecutionUseCase;
 import com.hefesto.tcpsentinel.testexecutionmanagement.application.port.in.ArchiveTestExecutionUseCase;
 import com.hefesto.tcpsentinel.testexecutionmanagement.application.port.in.CompleteTestExecutionUseCase;
 import com.hefesto.tcpsentinel.testexecutionmanagement.application.port.in.GetTestExecutionByIdUseCase;
@@ -76,6 +77,14 @@ public class TestExecutionManagementConfiguration {
             SaveTestExecutionPort saveTestExecutionPort
     ) {
         return new CompleteTestExecutionService(loadTestExecutionPort, saveTestExecutionPort);
+    }
+
+    @Bean
+    AbortTestExecutionUseCase abortTestExecutionUseCase(
+            LoadTestExecutionPort loadTestExecutionPort,
+            SaveTestExecutionPort saveTestExecutionPort
+    ) {
+        return new AbortTestExecutionService(loadTestExecutionPort, saveTestExecutionPort);
     }
 
     @Bean

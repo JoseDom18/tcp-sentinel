@@ -2,10 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { useAuthStore } from '../../../../auth/application/service/useAuthStore';
 import { useTestExecution } from '../hooks/useTestExecution';
 import { PlcConnectionIndicator } from '../components/PlcConnectionIndicator';
-import { PreReadingTimerModal } from '../components/PreReadingTimerModal';
 import { CheckpointExecutionCard } from '../components/CheckpointExecutionCard';
 import { InlineAuxiliaryModal } from '../components/InlineAuxiliaryModal';
 import { ExecutionSummaryModal } from '../components/ExecutionSummaryModal';
+import { ConfirmModal } from '../../../../common/adapter/in/ui/ConfirmModal';
 import { Page } from '../../../../layout/adapter/in/ui/Page';
 
 import {
@@ -18,6 +18,7 @@ import {
   FiArrowLeft,
   FiArrowRight,
   FiEye,
+  FiAlertOctagon,
 } from 'react-icons/fi';
 
 export const TestExecutionPage: React.FC = () => {
@@ -47,13 +48,14 @@ export const TestExecutionPage: React.FC = () => {
     recordResult,
     readAndEvaluatePlcVariable,
     completeExecutionSession,
+    abortExecutionSession,
     addCreatedAuxiliary,
   } = useTestExecution();
 
   // Estados de modales secundarios
   const [isInlineAuxModalOpen, setIsInlineAuxModalOpen] = useState<boolean>(false);
-  const [isTimerModalOpen, setIsTimerModalOpen] = useState<boolean>(false);
   const [isSummaryModalOpen, setIsSummaryModalOpen] = useState<boolean>(false);
+  const [isAbortConfirmModalOpen, setIsAbortConfirmModalOpen] = useState<boolean>(false);
 
   // Fecha y hora formateada en tiempo real
   const [currentDateFormatted, setCurrentDateFormatted] = useState<string>(() =>
@@ -175,6 +177,28 @@ export const TestExecutionPage: React.FC = () => {
       currentCheckpoint.targetValue1 || undefined,
       currentCheckpoint.targetValue2 || undefined
     );
+  };
+
+  /**
+   * Handler: handleAbortClick
+   * Invocado por: Botón "Abortar Test" en la barra de ejecución
+   * Acción: Abre el modal de confirmación para abortar la sesión
+   */
+  const handleAbortClick = () => {
+    setIsAbortConfirmModalOpen(true);
+  };
+
+  /**
+   * Handler: handleConfirmAbort
+   * Invocado por: Componente ConfirmModal al confirmar la acción
+   * Acción: Ejecuta 'abortExecutionSession' para cancelar la prueba activa
+   */
+  const handleConfirmAbort = async () => {
+    setIsAbortConfirmModalOpen(false);
+    const aborted = await abortExecutionSession();
+    if (aborted) {
+      setIsSummaryModalOpen(true);
+    }
   };
 
   const canStartTest =
@@ -368,13 +392,22 @@ export const TestExecutionPage: React.FC = () => {
       ) : (
         /* WIZARD DE EJECUCIÓN PASO A PASO */
         <div className="space-y-6">
-          {/* Barra de Progreso */}
-          <div className="bg-gray-800 border border-gray-700 rounded-2xl p-4 shadow-xl space-y-2">
-            <div className="flex justify-between text-xs text-gray-300 font-semibold">
+          {/* Barra de Progreso y Abortar */}
+          <div className="bg-gray-800 border border-gray-700 rounded-2xl p-4 shadow-xl space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-300 font-semibold">
               <span>Progreso de la Ejecución</span>
-              <span>
-                {activeStepIndex + 1} de {currentExecution.checkpointResults.length} Checkpoints
-              </span>
+              <div className="flex items-center gap-4">
+                <span>
+                  {activeStepIndex + 1} de {currentExecution.checkpointResults.length} Checkpoints
+                </span>
+                <button
+                  type="button"
+                  onClick={handleAbortClick}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-800 text-xs font-bold transition-all cursor-pointer"
+                >
+                  <FiAlertOctagon className="w-3.5 h-3.5" /> Abortar Test
+                </button>
+              </div>
             </div>
             <div className="w-full bg-gray-900 rounded-full h-3 overflow-hidden border border-gray-700">
               <div
@@ -395,7 +428,6 @@ export const TestExecutionPage: React.FC = () => {
               index={activeStepIndex}
               total={currentExecution.checkpointResults.length}
               onRecordResult={handleRecordResult}
-              onOpenTimerModal={() => setIsTimerModalOpen(true)}
               onReadPlcVariable={handleReadPlc}
               isPollingPlc={isPollingPlc}
             />
@@ -435,12 +467,6 @@ export const TestExecutionPage: React.FC = () => {
         onAuxiliaryCreated={handleAuxiliaryCreated}
       />
 
-      <PreReadingTimerModal
-        isOpen={isTimerModalOpen}
-        onClose={() => setIsTimerModalOpen(false)}
-        onTimerComplete={() => setIsTimerModalOpen(false)}
-      />
-
       <ExecutionSummaryModal
         isOpen={isSummaryModalOpen}
         onClose={() => {
@@ -448,6 +474,14 @@ export const TestExecutionPage: React.FC = () => {
           window.location.reload();
         }}
         execution={currentExecution}
+      />
+
+      <ConfirmModal
+        isOpen={isAbortConfirmModalOpen}
+        title="Abortar Prueba de Ejecución"
+        message="¿Está seguro de que desea abortar la prueba en curso? Esta acción cancelará la ejecución y la registrará como ABORTADA."
+        onConfirm={handleConfirmAbort}
+        onCancel={() => setIsAbortConfirmModalOpen(false)}
       />
     </Page>
   );
