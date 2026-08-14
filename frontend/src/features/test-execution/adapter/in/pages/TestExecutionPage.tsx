@@ -168,14 +168,15 @@ export const TestExecutionPage: React.FC = () => {
    * Invocado por: Componente `<CheckpointExecutionCard />` al consultar la lectura de una variable PLC
    * Acción: Ejecuta 'readAndEvaluatePlcVariable' (ReadPlcVariableService) con polling de hasta 10s
    */
-  const handleReadPlc = async () => {
+  const handleReadPlc = async (onLiveValue?: (val: string) => void) => {
     if (!currentCheckpoint || !currentCheckpoint.mappedPlcId) return null;
     return await readAndEvaluatePlcVariable(
       currentCheckpoint.mappedPlcId,
       currentCheckpoint.variableAddress || 'R100',
       currentCheckpoint.targetStandardType || undefined,
       currentCheckpoint.targetValue1 || undefined,
-      currentCheckpoint.targetValue2 || undefined
+      currentCheckpoint.targetValue2 || undefined,
+      onLiveValue
     );
   };
 
@@ -424,12 +425,19 @@ export const TestExecutionPage: React.FC = () => {
           {/* Tarjeta de Checkpoint Activo */}
           {currentCheckpoint && (
             <CheckpointExecutionCard
+              key={currentCheckpoint.checkpointId || activeStepIndex}
               checkpoint={currentCheckpoint}
               index={activeStepIndex}
               total={currentExecution.checkpointResults.length}
               onRecordResult={handleRecordResult}
               onReadPlcVariable={handleReadPlc}
               isPollingPlc={isPollingPlc}
+              onNextCheckpoint={() => {
+                if (activeStepIndex < currentExecution.checkpointResults.length - 1) {
+                  setActiveStepIndex((i) => i + 1);
+                }
+              }}
+              isLastCheckpoint={activeStepIndex === currentExecution.checkpointResults.length - 1}
             />
           )}
 

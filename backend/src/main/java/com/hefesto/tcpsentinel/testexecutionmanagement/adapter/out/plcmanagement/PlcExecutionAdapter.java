@@ -109,7 +109,9 @@ public class PlcExecutionAdapter implements LoadPlcPort, TestPlcConnectionPort, 
             return null;
         }
         for (RegisterMapping m : plc.getMappings()) {
-            if (address.equalsIgnoreCase(m.getName()) || address.equals(String.valueOf(m.getRegisterNumber()))) {
+            if ((m.getId() != null && address.equalsIgnoreCase(m.getId().toString()))
+                    || address.equalsIgnoreCase(m.getName())
+                    || address.equals(String.valueOf(m.getRegisterNumber()))) {
                 return m;
             }
         }

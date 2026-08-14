@@ -205,23 +205,27 @@ export const useTestExecution = () => {
         };
         const updated = await recordCheckpointResultService.execute(currentExecution.id, dto);
         setCurrentExecution(updated);
-        if (activeStepIndex < updated.checkpointResults.length - 1) {
-          setActiveStepIndex((idx) => idx + 1);
-        }
       } catch (err: unknown) {
         setError(getErrorMessage(err, 'Error al registrar resultado del checkpoint.'));
       } finally {
         setIsLoading(false);
       }
     },
-    [currentExecution, activeStepIndex]
+    [currentExecution]
   );
 
   /**
    * Lee la variable de un PLC en tiempo real y evalúa el criterio de aceptación.
    */
   const readAndEvaluatePlcVariable = useCallback(
-    async (plcId: string, variableAddress: string, standardType?: string, val1?: string, val2?: string) => {
+    async (
+      plcId: string,
+      variableAddress: string,
+      standardType?: string,
+      val1?: string,
+      val2?: string,
+      onLiveValue?: (val: string) => void
+    ) => {
       setIsPollingPlc(true);
       const startTime = Date.now();
       const maxDuration = 10000; // 10 segundos máximo polling
@@ -229,18 +233,23 @@ export const useTestExecution = () => {
       while (Date.now() - startTime < maxDuration) {
         try {
           const res = await readPlcVariableService.execute(plcId, variableAddress);
+          if (res && res.value !== null && res.value !== undefined) {
+            onLiveValue?.(res.value);
+          }
           const isPassed = evaluateStandard(res.value, standardType, val1, val2);
           if (isPassed) {
+            const timeTakenMs = Date.now() - startTime;
             setIsPollingPlc(false);
-            return res.value;
+            return { value: res.value, timeTakenMs };
           }
         } catch {
           // Polling continuo hasta timeout
         }
         await new Promise((r) => setTimeout(r, 1000));
       }
+      const totalTimeMs = Date.now() - startTime;
       setIsPollingPlc(false);
-      return null;
+      return { value: null, timeTakenMs: totalTimeMs };
     },
     []
   );
