@@ -1,5 +1,5 @@
 import type { MenuItem } from './MenuItem';
-import { FiHome, FiUsers, FiUserPlus, FiServer, FiCheckSquare, FiPlay } from 'react-icons/fi';
+import { FiHome, FiUsers, FiUserPlus, FiServer, FiCheckSquare, FiPlay, FiClock } from 'react-icons/fi';
 
 
 
@@ -16,6 +16,13 @@ export const menuItems: MenuItem[] = [
     title: 'Módulo de Test',
     path: '/test-execution',
     icon: FiPlay,
+    rolesAllowed: ['OPERADOR', 'ADMINISTRADOR'],
+  },
+  {
+    id: 'history',
+    title: 'Historial de Tests',
+    path: '/history',
+    icon: FiClock,
     rolesAllowed: ['OPERADOR', 'ADMINISTRADOR'],
   },
   {

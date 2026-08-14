@@ -1,5 +1,7 @@
 package com.hefesto.tcpsentinel.testexecutionmanagement.adapter.in.web;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hefesto.tcpsentinel.testexecutionmanagement.domain.ExecutionCheckpointResult;
 import com.hefesto.tcpsentinel.testexecutionmanagement.domain.TestExecution;
 
@@ -12,6 +14,7 @@ public record TestExecutionResponse(
         UUID id,
         UUID testDefinitionId,
         int testDefinitionVersion,
+        String testName,
         String status,
         String overallResult,
         LocalDateTime executionDate,
@@ -39,10 +42,13 @@ public record TestExecutionResponse(
                 ? domain.getCheckpointResults().stream().map(CheckpointResultResponse::fromDomain).collect(Collectors.toList())
                 : List.of();
 
+        String testName = extractTestName(domain.getConfigSnapshot());
+
         return new TestExecutionResponse(
                 domain.getId(),
                 domain.getTestDefinitionId(),
                 domain.getTestDefinitionVersion(),
+                testName,
                 domain.getStatus().name(),
                 domain.getOverallResult() != null ? domain.getOverallResult().name() : null,
                 domain.getExecutionDate(),
@@ -61,6 +67,19 @@ public record TestExecutionResponse(
                 auxes,
                 chks
         );
+    }
+
+    private static String extractTestName(String configSnapshot) {
+        if (configSnapshot == null || configSnapshot.isBlank()) {
+            return null;
+        }
+        try {
+            JsonNode node = new ObjectMapper().readTree(configSnapshot);
+            if (node.has("name") && !node.get("name").isNull()) {
+                return node.get("name").asText();
+            }
+        } catch (Exception ignored) {}
+        return null;
     }
 
     public record AuxiliaryResponse(UUID auxiliaryId, String auxiliaryName) {}
