@@ -1,0 +1,148 @@
+openapi: 3.0.3
+info:
+  title: Test Execution History API
+  version: 1.0.0
+  description: REST API endpoints for viewing and archiving historical test runs.
+paths:
+  /api/test-executions:
+    get:
+      summary: Retrieve executed test history records
+      operationId: getTestExecutions
+      parameters:
+        - name: includeArchived
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
+          description: Whether to include archived test records in results
+      responses:
+        '200':
+          description: List of test execution records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TestExecutionResponse'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /api/test-executions/{id}:
+    get:
+      summary: Get test execution details by ID
+      operationId: getTestExecutionById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Detailed test execution record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestExecutionResponse'
+        '404':
+          description: Test execution record not found
+
+    delete:
+      summary: Archive a test execution record (Admin only)
+      operationId: archiveTestExecution
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Test execution successfully archived (Logical archive)
+        '403':
+          description: Forbidden - Only Administrators can archive records
+
+components:
+  schemas:
+    TestExecutionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        testDefinitionId:
+          type: string
+          format: uuid
+        testDefinitionVersion:
+          type: integer
+        status:
+          type: string
+        overallResult:
+          type: string
+        executionDate:
+          type: string
+          format: date-time
+        operatorId:
+          type: string
+          format: uuid
+        operatorName:
+          type: string
+        totalCheckpoints:
+          type: integer
+        passedCount:
+          type: integer
+        failedCount:
+          type: integer
+        skippedCount:
+          type: integer
+        executionDurationSeconds:
+          type: integer
+        isArchived:
+          type: boolean
+        archivedAt:
+          type: string
+          format: date-time
+          nullable: true
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        checkpointResults:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExecutionCheckpointResultResponse'
+
+    ExecutionCheckpointResultResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        checkpointId:
+          type: string
+          format: uuid
+        checkpointTitle:
+          type: string
+        stepOrder:
+          type: integer
+        variableName:
+          type: string
+        plcRegisterAddress:
+          type: string
+        expectedValue:
+          type: string
+        actualReadValue:
+          type: string
+        status:
+          type: string
+        evaluatedAt:
+          type: string
+          format: date-time
